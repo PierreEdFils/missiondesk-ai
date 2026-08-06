@@ -19,7 +19,7 @@ It accepts English and French, retrieves approved information, drafts a cited re
 | Date | Build outcome | Zoomcamp evidence |
 |---|---|---|
 | Aug 6 | Repository, synthetic knowledge base, deterministic router, BM25 baseline, mock mode, Streamlit, tests, Docker | Problem, first retrieval flow, interface, container foundation |
-| Aug 7 | Replace demo pages with approved public nonprofit pages and PDFs; add document metadata and chunking | Dataset and ingestion input |
+| Aug 7 | Add a publishable bilingual synthetic corpus, source metadata, and deterministic chunking | Dataset and ingestion input |
 | Aug 8 | Implement dlt or Kestra ingestion with repeatable refresh | Automated ingestion |
 | Aug 9 | Add vector search and embeddings | Second retrieval approach |
 | Aug 10 | Evaluate BM25, vector, and hybrid search; select the winner | Retrieval evaluation |

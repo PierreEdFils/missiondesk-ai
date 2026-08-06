@@ -61,9 +61,12 @@ class Settings:
         _load_env_file(PROJECT_ROOT / ".env.local")
         _load_env_file(PROJECT_ROOT / ".env")
 
-        knowledge_path = Path(
-            os.getenv("KNOWLEDGE_BASE_PATH", "data/knowledge_base.json")
+        configured_knowledge_path = os.getenv(
+            "KNOWLEDGE_BASE_PATH", "data/processed/knowledge_chunks.json"
         )
+        if configured_knowledge_path.replace("\\", "/") == "data/knowledge_base.json":
+            configured_knowledge_path = "data/processed/knowledge_chunks.json"
+        knowledge_path = Path(configured_knowledge_path)
         if not knowledge_path.is_absolute():
             knowledge_path = PROJECT_ROOT / knowledge_path
 

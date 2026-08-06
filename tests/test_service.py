@@ -14,7 +14,9 @@ def mock_settings() -> Settings:
         openai_model="gpt-5.6-luna",
         app_mode="mock",
         top_k=3,
-        knowledge_base_path=Path(PROJECT_ROOT / "data" / "knowledge_base.json"),
+        knowledge_base_path=Path(
+            PROJECT_ROOT / "data" / "processed" / "knowledge_chunks.json"
+        ),
     )
 
 

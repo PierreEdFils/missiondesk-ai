@@ -22,12 +22,19 @@ class KnowledgeRepository:
         raw_documents = json.loads(path.read_text(encoding="utf-8"))
         documents = [
             KnowledgeDocument(
-                id=item["id"],
+                document_id=item["document_id"],
+                chunk_id=item["chunk_id"],
                 title=item["title"],
                 language=Language(item["language"]),
-                intent=Intent(item["intent"]),
-                content=item["content"],
+                intent=Intent(item["route"]),
+                content=item["text"],
                 source_url=item["source_url"],
+                source_type=item["source_type"],
+                effective_date=item["effective_date"],
+                last_updated=item["last_updated"],
+                content_checksum=item["content_checksum"],
+                paired_document_id=item["paired_document_id"],
+                publication_status=item["publication_status"],
             )
             for item in raw_documents
         ]
@@ -40,11 +47,24 @@ class KnowledgeRepository:
         intent: Intent,
         top_k: int = 3,
     ) -> list[RetrievedDocument]:
-        candidates = [doc for doc in self.documents if doc.language == language]
+        candidates = [
+            doc
+            for doc in self.documents
+            if doc.language == language
+            and doc.intent == intent
+            and doc.publication_status == "current"
+        ]
         if not candidates:
             return []
 
-        tokenized_docs = [tokenize(f"{doc.title} {doc.content}") for doc in candidates]
+        tokenized_docs = [
+            tokenize(
+                f"{doc.title} {doc.content}"
+                if doc.chunk_id.endswith("::chunk-001")
+                else doc.content
+            )
+            for doc in candidates
+        ]
         query_tokens = list(dict.fromkeys(tokenize(query)))
         average_length = sum(len(tokens) for tokens in tokenized_docs) / len(tokenized_docs)
         document_frequency = {
@@ -75,5 +95,14 @@ class KnowledgeRepository:
             if score > 0:
                 ranked.append(RetrievedDocument(document=doc, score=round(score, 4)))
 
-        ranked.sort(key=lambda item: item.score, reverse=True)
-        return ranked[:top_k]
+        ranked.sort(key=lambda item: (-item.score, item.document.chunk_id))
+        distinct_documents: list[RetrievedDocument] = []
+        seen_document_ids: set[str] = set()
+        for item in ranked:
+            if item.document.document_id in seen_document_ids:
+                continue
+            distinct_documents.append(item)
+            seen_document_ids.add(item.document.document_id)
+            if len(distinct_documents) == top_k:
+                break
+        return distinct_documents

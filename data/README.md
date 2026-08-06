@@ -1,0 +1,59 @@
+# Synthetic bilingual corpus
+
+MissionDesk uses a fully fictional corpus so the public project can demonstrate nonprofit
+retrieval without exposing client records, internal documents, health information, or material
+owned by a real organization. Names, policies, dates, and scenarios are original examples; every
+source URL is under `example.org` and is intentionally non-operational.
+
+## Contents and coverage
+
+The raw corpus is in `data/raw/source_documents.json`. It contains 30 source documents: 15 English
+and 15 French. Each of the five MissionDesk routes has six documents, split evenly across the two
+languages. English/French counterparts are linked with `paired_document_id`. The corpus includes
+current service information as well as explicitly marked `outdated` and `review_only` records for
+testing abstention and conflict handling.
+
+The generated retrieval artifact is `data/processed/knowledge_chunks.json`. With the project
+defaults (100 words and 20 words of overlap), it contains 38 chunks. Four source documents span
+multiple chunks, so the checked-in artifact exercises the configured overlap. The application
+retrieves only records whose `publication_status` is `current`.
+
+## Schema
+
+Both source records and processed chunks carry these fields:
+
+| Field | Purpose |
+|---|---|
+| `document_id` | Stable, unique source identifier used in citations and evaluation |
+| `chunk_id` | Stable source/chunk identifier; processed IDs end in `::chunk-NNN` |
+| `language` | `en` or `fr` |
+| `route` | One of the five application route values |
+| `title`, `text` | Display title and retrievable content |
+| `source_url` | Fictional `https://example.org/` provenance URL |
+| `source_type` | `faq`, `policy`, `procedure`, or `service_page` |
+| `effective_date`, `last_updated` | ISO dates for currency checks |
+| `content_checksum` | SHA-256 of the UTF-8 `text` value |
+| `paired_document_id` | Related source in the other language, when applicable |
+| `publication_status` | `current`, `outdated`, or `review_only`; controls retrieval eligibility |
+
+## Deterministic chunking
+
+Chunking splits on whitespace in `document_id` order. Short documents remain whole. Longer
+documents use a fixed word window and overlap. Chunk IDs combine the document ID with a zero-padded
+sequence number, and every chunk receives a checksum of its exact text. JSON key order, indentation,
+Unicode encoding, record order, and final newline are fixed, so unchanged runs are byte-stable.
+
+From the repository root, regenerate the processed artifact in PowerShell with:
+
+```powershell
+python -m missiondesk.corpus --chunk-size 100 --overlap 20
+```
+
+## Privacy boundary and limitations
+
+Only synthetic material belongs in these files. Never add real intake submissions, personal or
+health information, credentials, payment details, private correspondence, or unapproved nonprofit
+documents. The corpus is deliberately small, fictional, and not a statement of Canadian legal,
+medical, tax, emergency, or accessibility requirements. Paired documents are natural-language
+counterparts rather than literal translations. Dates and policies exist for retrieval testing and
+must not be used for real-world decisions.

@@ -2,7 +2,7 @@
 
 MissionDesk AI is a bilingual intake and service-routing copilot for Canadian nonprofits and community organizations. It turns English or French inquiries into a classified route, retrieves approved information, drafts a cited response, and escalates sensitive or uncertain cases to a person.
 
-This is an original capstone for the [DataTalksClub LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp). The repository currently contains the first working milestone: a deterministic routing and BM25 retrieval baseline, offline mock generation, OpenAI Responses API integration, Streamlit UI, evaluation seed set, tests, and Docker configuration.
+This is an original capstone for the [DataTalksClub LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp). The repository contains a deterministic routing and BM25 retrieval baseline, a publishable synthetic bilingual corpus with reproducible chunking, offline mock generation, OpenAI Responses API integration, Streamlit UI, evaluation seed set, tests, and Docker configuration.
 
 ## Problem
 
@@ -87,9 +87,16 @@ The app still works in mock mode while the API key remains a placeholder.
 
 ## Data
 
-`data/knowledge_base.json` is synthetic demonstration content. The `example.org` links intentionally prevent the prototype from implying that a real organization approved the material. Replace this dataset only with public or explicitly approved content.
+The corpus is entirely synthetic because this public project must demonstrate realistic nonprofit
+retrieval without exposing client information or reusing a real organization's material. It has 30
+source documents (15 English and 15 French), with six documents for each of the five routes. Raw
+documents live in `data/raw/source_documents.json`; 100-word windows with 20-word overlap generate
+38 ordered records in `data/processed/knowledge_chunks.json`, including four multi-chunk sources.
 
-Never publish real intake forms, names, email addresses, health information, or internal documents.
+The full schema, route/language counts, deterministic chunking rules, regeneration command, privacy
+boundary, and limitations are documented in [`data/README.md`](data/README.md). All provenance links
+use fictional `example.org` URLs. Never publish real intake forms, names, email addresses, health
+information, payment details, or internal documents.
 
 ## Evaluation
 

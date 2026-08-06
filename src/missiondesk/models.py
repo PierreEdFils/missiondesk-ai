@@ -21,12 +21,24 @@ class Intent(StrEnum):
 
 @dataclass(frozen=True)
 class KnowledgeDocument:
-    id: str
+    document_id: str
+    chunk_id: str
     title: str
     language: Language
     intent: Intent
     content: str
     source_url: str
+    source_type: str
+    effective_date: str
+    last_updated: str
+    content_checksum: str
+    paired_document_id: str | None
+    publication_status: str
+
+    @property
+    def id(self) -> str:
+        """Keep public citations compatible with document-level evaluation IDs."""
+        return self.document_id
 
 
 @dataclass(frozen=True)
