@@ -1,0 +1,11 @@
+services:
+  missiondesk:
+    build: .
+    ports:
+      - "8501:8501"
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      KNOWLEDGE_BASE_PATH: data/knowledge_base.json
+    restart: unless-stopped

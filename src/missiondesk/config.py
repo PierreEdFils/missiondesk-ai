@@ -1,0 +1,80 @@
+"""Configuration with safe local environment-file loading."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PLACEHOLDER_MARKERS = ("your_", "replace_me", "placeholder", "sk-your")
+
+
+def _load_env_file(path: Path) -> None:
+    """Load simple KEY=VALUE entries without printing or overriding secrets."""
+    if not path.is_file():
+        return
+
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip("\"").strip("'")
+        if key:
+            os.environ.setdefault(key, value)
+
+
+def _has_usable_key(value: str | None) -> bool:
+    if not value or len(value.strip()) < 20:
+        return False
+    lowered = value.lower()
+    return not any(marker in lowered for marker in PLACEHOLDER_MARKERS)
+
+
+@dataclass(frozen=True)
+class Settings:
+    openai_api_key: str | None
+    openai_model: str
+    app_mode: str
+    top_k: int
+    knowledge_base_path: Path
+
+    @property
+    def use_live_api(self) -> bool:
+        if self.app_mode == "mock":
+            return False
+        if self.app_mode == "live" and not _has_usable_key(self.openai_api_key):
+            raise RuntimeError(
+                "MISSIONDESK_MODE is 'live', but OPENAI_API_KEY is missing or still a placeholder."
+            )
+        return _has_usable_key(self.openai_api_key)
+
+    @property
+    def resolved_mode(self) -> str:
+        return "live" if self.use_live_api else "mock"
+
+    @classmethod
+    def from_env(cls) -> "Settings":
+        _load_env_file(PROJECT_ROOT / ".env.local")
+        _load_env_file(PROJECT_ROOT / ".env")
+
+        knowledge_path = Path(
+            os.getenv("KNOWLEDGE_BASE_PATH", "data/knowledge_base.json")
+        )
+        if not knowledge_path.is_absolute():
+            knowledge_path = PROJECT_ROOT / knowledge_path
+
+        app_mode = os.getenv("MISSIONDESK_MODE", "auto").strip().lower()
+        if app_mode not in {"auto", "mock", "live"}:
+            raise ValueError("MISSIONDESK_MODE must be auto, mock, or live.")
+
+        return cls(
+            openai_api_key=os.getenv("OPENAI_API_KEY"),
+            openai_model=os.getenv("OPENAI_MODEL", "gpt-5.6-luna"),
+            app_mode=app_mode,
+            top_k=max(1, int(os.getenv("TOP_K", "3"))),
+            knowledge_base_path=knowledge_path,
+        )
