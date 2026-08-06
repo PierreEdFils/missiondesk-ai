@@ -26,6 +26,7 @@ st.caption(
 with st.sidebar:
     st.header("Prototype status")
     st.write(f"Generation mode: **{service.generator.mode}**")
+    st.write(f"Retrieval backend: **{service.settings.retrieval_backend}**")
     st.write("Languages: **English + French**")
     st.write("Knowledge base: **synthetic demo content**")
     st.info("Medical, emergency, complaint, and unclear requests are routed to a person.")

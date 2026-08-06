@@ -21,7 +21,7 @@ It accepts English and French, retrieves approved information, drafts a cited re
 | Aug 6 | Repository, synthetic knowledge base, deterministic router, BM25 baseline, mock mode, Streamlit, tests, Docker | Problem, first retrieval flow, interface, container foundation |
 | Aug 7 | Add a publishable bilingual synthetic corpus, source metadata, and deterministic chunking | Dataset and ingestion input |
 | Aug 8 | Implemented dlt-to-DuckDB ingestion with idempotent merge and explicit rebuild | Automated ingestion |
-| Aug 9 | Add vector search and embeddings | Second retrieval approach |
+| Aug 9 | Implemented local bilingual FastEmbed/Qdrant vector indexing and retrieval | Second retrieval approach |
 | Aug 10 | Evaluate BM25, vector, and hybrid search; select the winner | Retrieval evaluation |
 | Aug 11 | Add query rewriting and lightweight reranking | Best practices |
 | Aug 12 | Compare two prompts or model configurations on the gold set | LLM evaluation |

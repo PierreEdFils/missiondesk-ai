@@ -2,7 +2,7 @@
 
 MissionDesk AI is a bilingual intake and service-routing copilot for Canadian nonprofits and community organizations. It turns English or French inquiries into a classified route, retrieves approved information, drafts a cited response, and escalates sensitive or uncertain cases to a person.
 
-This is an original capstone for the [DataTalksClub LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp). The repository contains a deterministic routing and BM25 retrieval baseline, a publishable synthetic bilingual corpus with reproducible chunking, offline mock generation, OpenAI Responses API integration, Streamlit UI, evaluation seed set, tests, and Docker configuration.
+This is an original capstone for the [DataTalksClub LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp). The repository contains deterministic routing, BM25 and local dense-vector retrieval, a publishable synthetic bilingual corpus with reproducible chunking, offline mock generation, OpenAI Responses API integration, Streamlit UI, evaluation seed set, tests, and Docker configuration.
 
 ## Problem
 
@@ -22,7 +22,7 @@ Medical, emergency, privacy, complaint, payment-dispute, unclear, and prompt-inj
 
 1. Detect English or French.
 2. Classify the inquiry with a deterministic baseline router.
-3. Retrieve approved same-language content with BM25.
+3. Retrieve approved same-language content with BM25 (default) or local dense vectors.
 4. Draft a cited answer with OpenAI, or use deterministic mock mode without a key.
 5. Flag the answer for normal approval or mandatory human review.
 
@@ -132,14 +132,52 @@ Verify the logical rows without modifying the database:
 
 dlt telemetry is disabled by `.dlt/config.toml` and by the ingestion runtime before dlt is
 initialized. Ingestion uses no API, credentials, or network service. DuckDB files, WAL files, and
-repository-local dlt state are generated artifacts and are ignored by Git. The application prefers
+repository-local dlt state are generated artifacts and are ignored by Git. The BM25 path prefers
 the generated database when present and otherwise falls back safely to the committed
 `data/processed/knowledge_chunks.json`, so a clean clone remains runnable. Embeddings and vector
-indexing are intentionally deferred to Prompt 3.
+indexing are described below.
+
+## Local bilingual vector retrieval
+
+Dense-vector retrieval matches semantic meaning beyond BM25's exact token overlap. MissionDesk uses
+embedded Qdrant through the Python client—there is no Qdrant server or cloud account—and FastEmbed
+ONNX inference with `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`. The Apache-2.0
+model supports about 50 languages, including English and French, produces 384-dimensional vectors,
+and is approximately 0.22 GB. The first uncached run downloads its public model files; later
+embedding and retrieval run locally from `data/runtime/fastembed_cache`. No paid embedding API or
+API key is used.
+
+The indexer reads all 38 chunks from `missiondesk_data.knowledge_chunks` in DuckDB, embeds the stable
+`<title>\n<chunk text>` representation, and upserts them into the cosine-distance
+`missiondesk_chunks` collection at `data/runtime/qdrant`. Point IDs are deterministic UUIDv5 values
+derived from `missiondesk:<chunk_id>`. Payloads retain complete source metadata plus the model,
+dimension, distance, and corpus checksum. Query-time filters require the detected language, selected
+route, and `current` publication status; results are deduplicated to distinct source documents.
+
+Copy-paste PowerShell workflow:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\python.exe -m missiondesk.ingestion
+.\.venv\Scripts\python.exe -m missiondesk.vector_index
+# Recreate only missiondesk_chunks when configuration or corpus metadata changed:
+.\.venv\Scripts\python.exe -m missiondesk.vector_index --rebuild
+
+$env:MISSIONDESK_MODE = "mock"
+$env:RETRIEVAL_BACKEND = "vector"
+.\.venv\Scripts\missiondesk.exe "I want to contribute my time to the community. Where do I begin?"
+.\.venv\Scripts\python.exe evaluation\run_baseline.py --backend vector
+```
+
+BM25 remains the default and neither initializes FastEmbed nor requires Qdrant or a cached model. An
+explicit vector selection fails with an actionable indexing command if the local collection is
+missing or incompatible; it never silently falls back. Qdrant storage, DuckDB files, dlt state, and
+FastEmbed/ONNX caches stay under ignored `data/runtime/`. Hybrid retrieval, fusion, rewriting,
+reranking, and the full comparison are intentionally deferred to Prompt 4.
 
 ## Evaluation
 
-`evaluation/gold_questions.jsonl` starts with English, French, sensitive, ambiguous, and prompt-injection cases. `evaluation/run_baseline.py` reports:
+`evaluation/gold_questions.jsonl` starts with English, French, sensitive, ambiguous, and prompt-injection cases. `evaluation/run_baseline.py` keeps BM25 as its default and accepts `--backend vector` for the same 12 questions. It reports:
 
 - Language accuracy
 - Intent accuracy
@@ -153,11 +191,11 @@ The final capstone will compare BM25, vector, and hybrid retrieval, then add MRR
 | Criterion | Current evidence | Next milestone |
 |---|---|---|
 | Problem description | This README | Add pilot interviews and measurable target |
-| Retrieval flow | BM25 knowledge base + mock/OpenAI draft | Add vector and hybrid search |
-| Retrieval evaluation | Seed gold set + Hit Rate | Compare three approaches and add MRR |
+| Retrieval flow | BM25 or local bilingual vectors + mock/OpenAI draft | Add hybrid search |
+| Retrieval evaluation | Same 12-case seed can run against BM25 or vector | Compare three approaches and add MRR |
 | LLM evaluation | Not complete | Compare two prompt/model configurations |
 | Interface | Streamlit and CLI | Add feedback controls |
-| Ingestion | Repeatable dlt-to-DuckDB merge with explicit rebuild | Add embeddings in Prompt 3 |
+| Ingestion | Repeatable dlt-to-DuckDB merge plus deterministic local Qdrant indexing | Add scheduled refresh later |
 | Monitoring | Not complete | PostgreSQL traces, feedback, five-plus charts |
 | Containerization | App Dockerfile and Compose | Add database, ingestion, and dashboard services |
 | Reproducibility | Pinned dependencies, tests, setup commands | Verify from a clean clone |

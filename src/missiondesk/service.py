@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from .config import Settings
-from .knowledge import KnowledgeRepository
+from .knowledge import KnowledgeRepository, RetrievalRepository
 from .language import detect_language
 from .llm import DraftGenerator, build_generator
 from .models import Citation, MissionDeskResponse
@@ -14,14 +14,31 @@ class MissionDeskService:
     def __init__(
         self,
         settings: Settings | None = None,
-        repository: KnowledgeRepository | None = None,
+        repository: RetrievalRepository | None = None,
         generator: DraftGenerator | None = None,
     ):
         self.settings = settings or Settings.from_env()
-        self.repository = repository or KnowledgeRepository.from_path(
-            self.settings.knowledge_base_path
-        )
+        self.repository = repository or self._build_repository()
         self.generator = generator or build_generator(self.settings)
+
+    def _build_repository(self) -> RetrievalRepository:
+        if self.settings.retrieval_backend == "bm25":
+            return KnowledgeRepository.from_path(self.settings.knowledge_base_path)
+        if self.settings.retrieval_backend == "vector":
+            from .vector_retrieval import VectorKnowledgeRepository
+
+            return VectorKnowledgeRepository(
+                qdrant_path=self.settings.qdrant_path,
+                collection=self.settings.vector_collection,
+                model_name=self.settings.embedding_model,
+                cache_dir=self.settings.embedding_cache_dir,
+            )
+        raise ValueError("RETRIEVAL_BACKEND must be bm25 or vector.")
+
+    def close(self) -> None:
+        close = getattr(self.repository, "close", None)
+        if close is not None:
+            close()
 
     def handle(self, inquiry: str) -> MissionDeskResponse:
         cleaned_inquiry = inquiry.strip()
@@ -69,4 +86,5 @@ class MissionDeskService:
             escalation_required=escalation_required,
             escalation_reason=escalation_reason,
             mode=self.generator.mode,
+            retrieval_backend=self.settings.retrieval_backend,
         )

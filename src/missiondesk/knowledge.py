@@ -7,6 +7,7 @@ import math
 import re
 from collections import Counter
 from pathlib import Path
+from typing import Protocol
 
 import duckdb
 
@@ -16,6 +17,39 @@ from .models import Intent, KnowledgeDocument, Language, RetrievedDocument
 
 
 SQL_IDENTIFIER_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+class RetrievalRepository(Protocol):
+    def search(
+        self,
+        query: str,
+        language: Language,
+        intent: Intent,
+        top_k: int = 3,
+    ) -> list[RetrievedDocument]: ...
+
+
+def knowledge_document_from_record(item: dict[str, object]) -> KnowledgeDocument:
+    """Convert stored JSON, DuckDB, or Qdrant payload metadata to a domain model."""
+    return KnowledgeDocument(
+        document_id=str(item["document_id"]),
+        chunk_id=str(item["chunk_id"]),
+        title=str(item["title"]),
+        language=Language(str(item["language"])),
+        intent=Intent(str(item["route"])),
+        content=str(item["text"]),
+        source_url=str(item["source_url"]),
+        source_type=str(item["source_type"]),
+        effective_date=str(item["effective_date"]),
+        last_updated=str(item["last_updated"]),
+        content_checksum=str(item["content_checksum"]),
+        paired_document_id=(
+            str(item["paired_document_id"])
+            if item["paired_document_id"] is not None
+            else None
+        ),
+        publication_status=str(item["publication_status"]),
+    )
 
 
 class KnowledgeRepository:
@@ -70,28 +104,7 @@ class KnowledgeRepository:
     def _from_records(
         cls, raw_documents: list[dict[str, object]]
     ) -> "KnowledgeRepository":
-        documents = [
-            KnowledgeDocument(
-                document_id=str(item["document_id"]),
-                chunk_id=str(item["chunk_id"]),
-                title=str(item["title"]),
-                language=Language(str(item["language"])),
-                intent=Intent(str(item["route"])),
-                content=str(item["text"]),
-                source_url=str(item["source_url"]),
-                source_type=str(item["source_type"]),
-                effective_date=str(item["effective_date"]),
-                last_updated=str(item["last_updated"]),
-                content_checksum=str(item["content_checksum"]),
-                paired_document_id=(
-                    str(item["paired_document_id"])
-                    if item["paired_document_id"] is not None
-                    else None
-                ),
-                publication_status=str(item["publication_status"]),
-            )
-            for item in raw_documents
-        ]
+        documents = [knowledge_document_from_record(item) for item in raw_documents]
         return cls(documents)
 
     def search(

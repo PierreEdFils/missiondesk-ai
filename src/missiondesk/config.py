@@ -11,6 +11,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDER_MARKERS = ("your_", "replace_me", "placeholder", "sk-your")
 DEFAULT_KNOWLEDGE_DATABASE_PATH = PROJECT_ROOT / "data" / "runtime" / "missiondesk.duckdb"
 DEFAULT_KNOWLEDGE_JSON_PATH = PROJECT_ROOT / "data" / "processed" / "knowledge_chunks.json"
+DEFAULT_QDRANT_PATH = PROJECT_ROOT / "data" / "runtime" / "qdrant"
+DEFAULT_EMBEDDING_CACHE_PATH = PROJECT_ROOT / "data" / "runtime" / "fastembed_cache"
+DEFAULT_VECTOR_COLLECTION = "missiondesk_chunks"
+DEFAULT_EMBEDDING_MODEL = (
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+)
 
 
 def _load_env_file(path: Path) -> None:
@@ -43,6 +49,11 @@ class Settings:
     app_mode: str
     top_k: int
     knowledge_base_path: Path
+    retrieval_backend: str = "bm25"
+    qdrant_path: Path = DEFAULT_QDRANT_PATH
+    vector_collection: str = DEFAULT_VECTOR_COLLECTION
+    embedding_model: str = DEFAULT_EMBEDDING_MODEL
+    embedding_cache_dir: Path = DEFAULT_EMBEDDING_CACHE_PATH
 
     @property
     def use_live_api(self) -> bool:
@@ -76,10 +87,29 @@ class Settings:
         if app_mode not in {"auto", "mock", "live"}:
             raise ValueError("MISSIONDESK_MODE must be auto, mock, or live.")
 
+        retrieval_backend = os.getenv("RETRIEVAL_BACKEND", "bm25").strip().lower()
+        if retrieval_backend not in {"bm25", "vector"}:
+            raise ValueError("RETRIEVAL_BACKEND must be bm25 or vector.")
+
+        def resolve_path(variable: str, default: Path) -> Path:
+            value = Path(os.getenv(variable, str(default)))
+            return value if value.is_absolute() else PROJECT_ROOT / value
+
         return cls(
             openai_api_key=os.getenv("OPENAI_API_KEY"),
             openai_model=os.getenv("OPENAI_MODEL", "gpt-5.6-luna"),
             app_mode=app_mode,
             top_k=max(1, int(os.getenv("TOP_K", "3"))),
             knowledge_base_path=knowledge_path,
+            retrieval_backend=retrieval_backend,
+            qdrant_path=resolve_path("QDRANT_PATH", DEFAULT_QDRANT_PATH),
+            vector_collection=os.getenv(
+                "QDRANT_COLLECTION", DEFAULT_VECTOR_COLLECTION
+            ).strip(),
+            embedding_model=os.getenv(
+                "EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL
+            ).strip(),
+            embedding_cache_dir=resolve_path(
+                "FASTEMBED_CACHE_DIR", DEFAULT_EMBEDDING_CACHE_PATH
+            ),
         )

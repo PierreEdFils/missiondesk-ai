@@ -12,9 +12,14 @@ def main() -> None:
     parser.add_argument("inquiry", help="French or English nonprofit inquiry")
     args = parser.parse_args()
 
-    response = MissionDeskService().handle(args.inquiry)
+    service = MissionDeskService()
+    try:
+        response = service.handle(args.inquiry)
+    finally:
+        service.close()
     print(f"Language: {response.language.value}")
     print(f"Route: {response.intent.value}")
+    print(f"Retrieval backend: {response.retrieval_backend}")
     print(f"Mode: {response.mode}")
     print(f"Human review: {response.escalation_required}")
     print(f"\n{response.answer}")

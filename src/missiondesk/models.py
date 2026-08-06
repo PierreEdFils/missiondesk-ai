@@ -71,3 +71,4 @@ class MissionDeskResponse:
     escalation_required: bool = False
     escalation_reason: str | None = None
     mode: str = "mock"
+    retrieval_backend: str = "bm25"

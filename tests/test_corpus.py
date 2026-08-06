@@ -162,6 +162,18 @@ class CorpusTests(unittest.TestCase):
             settings = Settings.from_env()
         self.assertEqual(settings.knowledge_base_path, DEFAULT_KNOWLEDGE_DATABASE_PATH)
 
+    def test_invalid_retrieval_backend_is_rejected(self) -> None:
+        with (
+            patch.dict(
+                os.environ,
+                {"MISSIONDESK_MODE": "mock", "RETRIEVAL_BACKEND": "hybrid"},
+                clear=True,
+            ),
+            patch("missiondesk.config._load_env_file"),
+        ):
+            with self.assertRaisesRegex(ValueError, "RETRIEVAL_BACKEND"):
+                Settings.from_env()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -73,9 +73,21 @@ Both commands report 30 total/distinct documents, 38 total/distinct chunks, bili
 counts, the ordered checksum, and dlt load identifiers. Use `python -m missiondesk.ingestion --help`
 for isolated `--input`, `--database`, `--pipelines-dir`, and `--dataset` paths. Generated databases,
 WAL files, and dlt runtime state are ignored; raw and processed JSON stay committed. Telemetry is
-disabled and no network service or credential is needed. Until Prompt 3 adds embeddings and vector
-indexing, application retrieval continues to use the same BM25 document models, loading DuckDB when
-available and the committed processed JSON otherwise.
+disabled and no network service or credential is needed.
+
+## DuckDB-to-Qdrant vector index
+
+`python -m missiondesk.vector_index` reads only the generated DuckDB chunk table in its default
+workflow and creates 38 persistent points in the embedded local Qdrant collection
+`missiondesk_chunks`. Run ingestion first; a missing DuckDB destination is an error rather than a
+silent JSON bypass. `--rebuild` deletes and recreates only that named collection, preserving other
+collections, DuckDB, dlt state, and the model cache. Every point retains the complete chunk schema
+above plus index metadata, and uses UUIDv5 of `missiondesk:<chunk_id>` for idempotent reruns.
+
+FastEmbed downloads the approximately 0.22 GB public multilingual model on the first uncached run
+and thereafter performs local ONNX inference from the ignored `data/runtime/fastembed_cache`.
+Generated Qdrant and model files also stay below ignored `data/runtime/`; the raw corpus, processed
+JSON, source code, tests, documentation, and lockfile remain tracked.
 
 ## Privacy boundary and limitations
 
