@@ -18,7 +18,7 @@ class MissionDeskService:
         generator: DraftGenerator | None = None,
     ):
         self.settings = settings or Settings.from_env()
-        self.repository = repository or KnowledgeRepository.from_json(
+        self.repository = repository or KnowledgeRepository.from_path(
             self.settings.knowledge_base_path
         )
         self.generator = generator or build_generator(self.settings)

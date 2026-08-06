@@ -98,6 +98,45 @@ boundary, and limitations are documented in [`data/README.md`](data/README.md). 
 use fictional `example.org` URLs. Never publish real intake forms, names, email addresses, health
 information, payment details, or internal documents.
 
+## Local ingestion with dlt and DuckDB
+
+MissionDesk uses dlt to extract the validated raw JSON, normalize both resources, and load them into
+an in-process DuckDB knowledge store. DuckDB keeps the reviewer workflow local and queryable without
+a server. From PowerShell, install the pinned dependencies and run a normal merge:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\python.exe -m missiondesk.ingestion
+```
+
+This reads `data/raw/source_documents.json`, writes the ignored
+`data/runtime/missiondesk.duckdb`, keeps dlt state under
+`data/runtime/dlt_pipelines`, and creates
+`missiondesk_data.source_documents` (primary key `document_id`) plus
+`missiondesk_data.knowledge_chunks` (primary key `chunk_id`). An unchanged rerun uses dlt merge/upsert
+and remains at 30 documents and 38 chunks; dlt's internal load-history tables may gain a load record.
+The ordered corpus checksum is
+`cd16fd09913c304bd5dc7ecc893d238e28cf6e30699e455c4e1e2bde6d9b1e9f`.
+
+Only an explicit rebuild removes the configured generated database and this pipeline's local state:
+
+```powershell
+.\.venv\Scripts\python.exe -m missiondesk.ingestion --rebuild
+```
+
+Verify the logical rows without modifying the database:
+
+```powershell
+.\.venv\Scripts\python.exe -c "import duckdb; c=duckdb.connect('data/runtime/missiondesk.duckdb', read_only=True); print(c.sql('SELECT count(*), count(DISTINCT document_id) FROM missiondesk_data.source_documents').fetchone()); print(c.sql('SELECT count(*), count(DISTINCT chunk_id) FROM missiondesk_data.knowledge_chunks').fetchone())"
+```
+
+dlt telemetry is disabled by `.dlt/config.toml` and by the ingestion runtime before dlt is
+initialized. Ingestion uses no API, credentials, or network service. DuckDB files, WAL files, and
+repository-local dlt state are generated artifacts and are ignored by Git. The application prefers
+the generated database when present and otherwise falls back safely to the committed
+`data/processed/knowledge_chunks.json`, so a clean clone remains runnable. Embeddings and vector
+indexing are intentionally deferred to Prompt 3.
+
 ## Evaluation
 
 `evaluation/gold_questions.jsonl` starts with English, French, sensitive, ambiguous, and prompt-injection cases. `evaluation/run_baseline.py` reports:
@@ -118,7 +157,7 @@ The final capstone will compare BM25, vector, and hybrid retrieval, then add MRR
 | Retrieval evaluation | Seed gold set + Hit Rate | Compare three approaches and add MRR |
 | LLM evaluation | Not complete | Compare two prompt/model configurations |
 | Interface | Streamlit and CLI | Add feedback controls |
-| Ingestion | Static JSON seed | Automate with dlt or Kestra |
+| Ingestion | Repeatable dlt-to-DuckDB merge with explicit rebuild | Add embeddings in Prompt 3 |
 | Monitoring | Not complete | PostgreSQL traces, feedback, five-plus charts |
 | Containerization | App Dockerfile and Compose | Add database, ingestion, and dashboard services |
 | Reproducibility | Pinned dependencies, tests, setup commands | Verify from a clean clone |

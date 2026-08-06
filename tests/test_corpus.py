@@ -8,7 +8,11 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
-from missiondesk.config import PROJECT_ROOT, Settings
+from missiondesk.config import (
+    DEFAULT_KNOWLEDGE_DATABASE_PATH,
+    PROJECT_ROOT,
+    Settings,
+)
 from missiondesk.corpus import (
     DEFAULT_CHUNK_SIZE,
     DEFAULT_OVERLAP,
@@ -149,6 +153,14 @@ class CorpusTests(unittest.TestCase):
         ):
             settings = Settings.from_env()
         self.assertEqual(settings.knowledge_base_path, PROCESSED_PATH)
+
+    def test_default_loader_path_targets_generated_duckdb(self) -> None:
+        with (
+            patch.dict(os.environ, {"MISSIONDESK_MODE": "mock"}, clear=True),
+            patch("missiondesk.config._load_env_file"),
+        ):
+            settings = Settings.from_env()
+        self.assertEqual(settings.knowledge_base_path, DEFAULT_KNOWLEDGE_DATABASE_PATH)
 
 
 if __name__ == "__main__":

@@ -25,3 +25,8 @@ build/
 *.egg-info/
 data/generated/
 monitoring/*.db
+data/runtime/
+*.duckdb
+*.duckdb.wal
+.dlt/pipelines/
+tests/tmp_ingestion/

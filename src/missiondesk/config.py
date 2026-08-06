@@ -9,6 +9,8 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDER_MARKERS = ("your_", "replace_me", "placeholder", "sk-your")
+DEFAULT_KNOWLEDGE_DATABASE_PATH = PROJECT_ROOT / "data" / "runtime" / "missiondesk.duckdb"
+DEFAULT_KNOWLEDGE_JSON_PATH = PROJECT_ROOT / "data" / "processed" / "knowledge_chunks.json"
 
 
 def _load_env_file(path: Path) -> None:
@@ -62,7 +64,7 @@ class Settings:
         _load_env_file(PROJECT_ROOT / ".env")
 
         configured_knowledge_path = os.getenv(
-            "KNOWLEDGE_BASE_PATH", "data/processed/knowledge_chunks.json"
+            "KNOWLEDGE_BASE_PATH", "data/runtime/missiondesk.duckdb"
         )
         if configured_knowledge_path.replace("\\", "/") == "data/knowledge_base.json":
             configured_knowledge_path = "data/processed/knowledge_chunks.json"

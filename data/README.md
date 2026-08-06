@@ -49,6 +49,34 @@ From the repository root, regenerate the processed artifact in PowerShell with:
 python -m missiondesk.corpus --chunk-size 100 --overlap 20
 ```
 
+## Queryable local ingestion
+
+The committed JSON files remain the reproducible source and fallback artifacts. dlt performs real
+extraction, normalization, and merge loading into a generated DuckDB database with this PowerShell
+command:
+
+```powershell
+.\.venv\Scripts\python.exe -m missiondesk.ingestion
+```
+
+The default destination is `data/runtime/missiondesk.duckdb`, dlt state is isolated under
+`data/runtime/dlt_pipelines`, and the `missiondesk_data` dataset contains `source_documents` keyed by
+`document_id` and `knowledge_chunks` keyed by `chunk_id`. Repeating the normal command upserts the
+same stable records rather than duplicating them. To replace only that generated destination and
+this pipeline's state, opt in explicitly:
+
+```powershell
+.\.venv\Scripts\python.exe -m missiondesk.ingestion --rebuild
+```
+
+Both commands report 30 total/distinct documents, 38 total/distinct chunks, bilingual and route
+counts, the ordered checksum, and dlt load identifiers. Use `python -m missiondesk.ingestion --help`
+for isolated `--input`, `--database`, `--pipelines-dir`, and `--dataset` paths. Generated databases,
+WAL files, and dlt runtime state are ignored; raw and processed JSON stay committed. Telemetry is
+disabled and no network service or credential is needed. Until Prompt 3 adds embeddings and vector
+indexing, application retrieval continues to use the same BM25 document models, loading DuckDB when
+available and the committed processed JSON otherwise.
+
 ## Privacy boundary and limitations
 
 Only synthetic material belongs in these files. Never add real intake submissions, personal or

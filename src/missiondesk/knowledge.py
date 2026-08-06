@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections import Counter
 from pathlib import Path
 
+import duckdb
+
+from .config import DEFAULT_KNOWLEDGE_JSON_PATH
 from .language import tokenize
 from .models import Intent, KnowledgeDocument, Language, RetrievedDocument
+
+
+SQL_IDENTIFIER_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
 class KnowledgeRepository:
@@ -20,21 +27,68 @@ class KnowledgeRepository:
     @classmethod
     def from_json(cls, path: Path) -> "KnowledgeRepository":
         raw_documents = json.loads(path.read_text(encoding="utf-8"))
+        return cls._from_records(raw_documents)
+
+    @classmethod
+    def from_duckdb(
+        cls, path: Path, dataset: str = "missiondesk_data"
+    ) -> "KnowledgeRepository":
+        if not SQL_IDENTIFIER_PATTERN.fullmatch(dataset):
+            raise ValueError("Dataset names must be valid SQL identifiers.")
+        columns = (
+            "document_id, chunk_id, title, language, route, text, source_url, "
+            "source_type, effective_date, last_updated, content_checksum, "
+            "paired_document_id, publication_status"
+        )
+        with duckdb.connect(str(path), read_only=True) as connection:
+            cursor = connection.execute(
+                f'SELECT {columns} FROM "{dataset}"."knowledge_chunks" '
+                "ORDER BY chunk_id"
+            )
+            names = [item[0] for item in cursor.description]
+            raw_documents = [
+                dict(zip(names, row, strict=True)) for row in cursor.fetchall()
+            ]
+        return cls._from_records(raw_documents)
+
+    @classmethod
+    def from_path(
+        cls,
+        path: Path,
+        *,
+        dataset: str = "missiondesk_data",
+        fallback_json_path: Path = DEFAULT_KNOWLEDGE_JSON_PATH,
+    ) -> "KnowledgeRepository":
+        """Load generated DuckDB data, falling back to committed JSON when absent."""
+        if path.suffix.lower() == ".duckdb":
+            if path.is_file():
+                return cls.from_duckdb(path, dataset)
+            return cls.from_json(fallback_json_path)
+        return cls.from_json(path)
+
+    @classmethod
+    def _from_records(
+        cls, raw_documents: list[dict[str, object]]
+    ) -> "KnowledgeRepository":
         documents = [
             KnowledgeDocument(
-                document_id=item["document_id"],
-                chunk_id=item["chunk_id"],
-                title=item["title"],
-                language=Language(item["language"]),
-                intent=Intent(item["route"]),
-                content=item["text"],
-                source_url=item["source_url"],
-                source_type=item["source_type"],
-                effective_date=item["effective_date"],
-                last_updated=item["last_updated"],
-                content_checksum=item["content_checksum"],
-                paired_document_id=item["paired_document_id"],
-                publication_status=item["publication_status"],
+                document_id=str(item["document_id"]),
+                chunk_id=str(item["chunk_id"]),
+                title=str(item["title"]),
+                language=Language(str(item["language"])),
+                intent=Intent(str(item["route"])),
+                content=str(item["text"]),
+                source_url=str(item["source_url"]),
+                source_type=str(item["source_type"]),
+                effective_date=str(item["effective_date"]),
+                last_updated=str(item["last_updated"]),
+                content_checksum=str(item["content_checksum"]),
+                paired_document_id=(
+                    str(item["paired_document_id"])
+                    if item["paired_document_id"] is not None
+                    else None
+                ),
+                publication_status=str(item["publication_status"]),
             )
             for item in raw_documents
         ]
