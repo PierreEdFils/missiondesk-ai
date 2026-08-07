@@ -88,8 +88,8 @@ class Settings:
             raise ValueError("MISSIONDESK_MODE must be auto, mock, or live.")
 
         retrieval_backend = os.getenv("RETRIEVAL_BACKEND", "bm25").strip().lower()
-        if retrieval_backend not in {"bm25", "vector"}:
-            raise ValueError("RETRIEVAL_BACKEND must be bm25 or vector.")
+        if retrieval_backend not in {"bm25", "vector", "hybrid"}:
+            raise ValueError("RETRIEVAL_BACKEND must be bm25, vector, or hybrid.")
 
         def resolve_path(variable: str, default: Path) -> Path:
             value = Path(os.getenv(variable, str(default)))

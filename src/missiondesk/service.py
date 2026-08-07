@@ -33,7 +33,19 @@ class MissionDeskService:
                 model_name=self.settings.embedding_model,
                 cache_dir=self.settings.embedding_cache_dir,
             )
-        raise ValueError("RETRIEVAL_BACKEND must be bm25 or vector.")
+        if self.settings.retrieval_backend == "hybrid":
+            from .vector_retrieval import VectorKnowledgeRepository
+            from .hybrid_retrieval import HybridKnowledgeRepository
+
+            lexical_repo = KnowledgeRepository.from_path(self.settings.knowledge_base_path)
+            vector_repo = VectorKnowledgeRepository(
+                qdrant_path=self.settings.qdrant_path,
+                collection=self.settings.vector_collection,
+                model_name=self.settings.embedding_model,
+                cache_dir=self.settings.embedding_cache_dir,
+            )
+            return HybridKnowledgeRepository(lexical_repo, vector_repo)
+        raise ValueError("RETRIEVAL_BACKEND must be bm25, vector, or hybrid.")
 
     def close(self) -> None:
         close = getattr(self.repository, "close", None)

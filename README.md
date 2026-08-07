@@ -172,8 +172,32 @@ $env:RETRIEVAL_BACKEND = "vector"
 BM25 remains the default and neither initializes FastEmbed nor requires Qdrant or a cached model. An
 explicit vector selection fails with an actionable indexing command if the local collection is
 missing or incompatible; it never silently falls back. Qdrant storage, DuckDB files, dlt state, and
-FastEmbed/ONNX caches stay under ignored `data/runtime/`. Hybrid retrieval, fusion, rewriting,
-reranking, and the full comparison are intentionally deferred to Prompt 4.
+FastEmbed/ONNX caches stay under ignored `data/runtime/`.
+
+## Local bilingual hybrid retrieval
+
+Hybrid retrieval combines lexical BM25 and dense-vector search to capture both exact keyword matches and semantic meaning. MissionDesk uses **Reciprocal Rank Fusion (RRF)** to combine the ranked document candidate sets from the individual retrieval backends.
+
+### Reciprocal Rank Fusion (RRF)
+RRF calculates a combined score for each candidate document based on its ranks in the BM25 and Vector search results:
+$$\text{RRF\_Score}(d) = \frac{1}{k + rank_{\text{BM25}}(d)} + \frac{1}{k + rank_{\text{Vector}}(d)}$$
+where $k$ is a smoothing constant set to `60` and the ranks are 1-based. A document absent from a retriever contributes a score of `0` for that channel. Ties are broken deterministically by chunk ID ascending.
+
+### Selection and Evaluation
+Select the retrieval backend using the `RETRIEVAL_BACKEND` environment variable:
+* `bm25` (default lexical)
+* `vector` (dense vector)
+* `hybrid` (RRF fused hybrid search)
+
+Run evaluation against any backend by overriding the default via the `--backend` flag:
+```bash
+python evaluation/run_baseline.py --backend bm25
+python evaluation/run_baseline.py --backend vector
+python evaluation/run_baseline.py --backend hybrid
+```
+
+### Interpreting Hit Rate@3
+**Hit Rate@3** measures the percentage of queries for which the top 3 retrieved documents contain at least one of the expected ground truth documents. A Hit Rate@3 of 100% means that for every evaluation query, the system successfully returned a correct source document within its top 3 results.
 
 ## Evaluation
 

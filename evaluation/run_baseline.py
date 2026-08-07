@@ -20,7 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--backend",
-        choices=("bm25", "vector"),
+        choices=("bm25", "vector", "hybrid"),
         help="Override RETRIEVAL_BACKEND for this evaluation run.",
     )
     args = parser.parse_args()

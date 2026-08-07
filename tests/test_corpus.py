@@ -166,7 +166,7 @@ class CorpusTests(unittest.TestCase):
         with (
             patch.dict(
                 os.environ,
-                {"MISSIONDESK_MODE": "mock", "RETRIEVAL_BACKEND": "hybrid"},
+                {"MISSIONDESK_MODE": "mock", "RETRIEVAL_BACKEND": "invalid"},
                 clear=True,
             ),
             patch("missiondesk.config._load_env_file"),
