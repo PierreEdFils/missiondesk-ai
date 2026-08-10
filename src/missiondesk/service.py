@@ -7,6 +7,7 @@ from .knowledge import KnowledgeRepository, RetrievalRepository
 from .language import detect_language
 from .llm import DraftGenerator, build_generator
 from .models import Citation, MissionDeskResponse
+from .retrieval_pipeline import RetrievalPipeline
 from .routing import route_inquiry
 
 
@@ -18,7 +19,17 @@ class MissionDeskService:
         generator: DraftGenerator | None = None,
     ):
         self.settings = settings or Settings.from_env()
-        self.repository = repository or self._build_repository()
+        first_stage = repository or self._build_repository()
+        self.repository = (
+            RetrievalPipeline(
+                first_stage,
+                rewrite_enabled=self.settings.query_rewriting_enabled,
+                rerank_enabled=self.settings.reranking_enabled,
+                candidate_depth=self.settings.rerank_candidate_depth,
+            )
+            if self.settings.query_rewriting_enabled or self.settings.reranking_enabled
+            else first_stage
+        )
         self.generator = generator or build_generator(self.settings)
 
     def _build_repository(self) -> RetrievalRepository:

@@ -1,0 +1,8 @@
+{
+  "first_stage_backend": "vector",
+  "query_rewriting_enabled": false,
+  "reranking_enabled": false,
+  "configuration": "base",
+  "dataset_sha256": "302b9dd842ae004b5f19910d691f0249eb2a24b642bed25d9656f5a63d2dd7d8",
+  "reason": "No eligible enhanced configuration exceeded the base decision metrics."
+}

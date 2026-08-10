@@ -20,6 +20,8 @@ def main() -> None:
     print(f"Language: {response.language.value}")
     print(f"Route: {response.intent.value}")
     print(f"Retrieval backend: {response.retrieval_backend}")
+    print(f"Query rewriting: {service.settings.query_rewriting_enabled}")
+    print(f"Reranking: {service.settings.reranking_enabled}")
     print(f"Mode: {response.mode}")
     print(f"Human review: {response.escalation_required}")
     print(f"\n{response.answer}")

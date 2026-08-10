@@ -22,9 +22,11 @@ Medical, emergency, privacy, complaint, payment-dispute, unclear, and prompt-inj
 
 1. Detect English or French.
 2. Classify the inquiry with a deterministic baseline router.
-3. Retrieve approved same-language content with the evaluated vector default, BM25, or RRF hybrid search.
-4. Draft a cited answer with OpenAI, or use deterministic mock mode without a key.
-5. Flag the answer for normal approval or mandatory human review.
+3. Optionally rewrite the query with a conservative same-language deterministic rewriter.
+4. Retrieve approved same-language content with the evaluated vector default, BM25, or RRF hybrid search.
+5. Optionally rerank a deeper candidate pool with a distinct lexical second-stage score.
+6. Draft a cited answer with OpenAI, or use deterministic mock mode without a key.
+7. Flag the answer for normal approval or mandatory human review.
 
 ## Quick start in Windows WSL
 
@@ -246,12 +248,72 @@ Limitations: both the nonprofit corpus and evaluation questions are synthetic; e
 language slice has at most three current source documents; relevance is document-level; and the set
 does not estimate production latency, cost, user satisfaction, or answer groundedness.
 
+## Optional query rewriting and reranking
+
+Prompt 5 adds two independent retrieval stages around the selected Vector first stage. Query
+rewriting retains the complete original inquiry and appends a small set of controlled, same-language
+route terms. It never translates, and human-review or sensitive medical, emergency, privacy,
+complaint, abuse, and prompt-injection inquiries are returned unchanged. Retaining the original text
+means named entities, numbers, dates, negation, eligibility constraints, urgency, and uncertainty are
+not deleted. A structural language/meaning guard fails explicitly before retrieval if a rewriter does
+not retain the original query. The only implementation used by the application and evaluation is
+deterministic and offline; it requires no API key or network call.
+
+When reranking is enabled, Vector requests a candidate depth of at least 12 documents or four times
+the final `top_k`, whichever is larger. The local corpus can yield fewer candidates after its required
+language, route, publication-status, and document deduplication filters. A genuine second stage then
+recomputes relevance from query and candidate title/content using deterministic token rarity, adjacent
+phrase overlap, and exact-number matches. This score is distinct from dense-vector similarity, uses no
+gold IDs or labels, preserves the original document metadata, and resolves ties by chunk ID.
+
+The settings are explicit environment flags:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `RETRIEVAL_BACKEND` | `vector` | First-stage backend: `bm25`, `vector`, or `hybrid` |
+| `QUERY_REWRITING_ENABLED` | `false` | Enable deterministic pre-retrieval rewriting |
+| `RERANKING_ENABLED` | `false` | Enable second-stage reranking |
+| `RERANK_CANDIDATE_DEPTH` | `12` | Minimum candidate request when reranking |
+
+The four controlled configurations used the unchanged 60-case Prompt 4 gold set. Before execution,
+the safety gate required language, negation, prompt-injection, and mandatory-human-review semantics to
+remain correct and Hit@3 to stay at least equal to base. Among passing configurations, selection used
+MRR, then Hit@1, Hit@5, and operational simplicity. An enhanced default also had to improve MRR by at
+least 0.010 to justify its complexity. Measurements on 2026-08-10 were:
+
+| Configuration | Hit@1 | Hit@3 | Hit@5 | MRR | EN Hit@3 | FR Hit@3 | Mean latency/query |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| base | 0.867 | 1.000 | 1.000 | 0.933 | 1.000 | 1.000 | 27.64 ms |
+| rewrite_only | 0.767 | 1.000 | 1.000 | 0.883 | 1.000 | 1.000 | 71.36 ms |
+| rerank_only | 0.683 | 1.000 | 1.000 | 0.839 | 1.000 | 1.000 | 58.08 ms |
+| rewrite_and_rerank | 0.683 | 1.000 | 1.000 | 0.839 | 1.000 | 1.000 | 49.57 ms |
+
+All 60 semantic safety comparisons passed with no failures, and every configuration retained Hit@3
+of 1.000. Neither optional stage improved the primary metric, however, so the measured defaults are
+**query rewriting OFF and reranking OFF**. Local wall-clock timings vary and are included only for
+context, not as production performance claims. Detailed overall, English/French, route, special-case,
+and case-level evidence is in `evaluation/results/prompt5_comparison.{json,md}` and
+`evaluation/results/prompt5_cases.csv`. Prompt 4 artifacts remain unchanged.
+
+The frozen dataset canonical LF SHA256 is
+`302b9dd842ae004b5f19910d691f0249eb2a24b642bed25d9656f5a63d2dd7d8`.
+Reproduce Prompt 5 entirely offline:
+
+```powershell
+$env:MISSIONDESK_MODE = "mock"
+.\.venv\Scripts\python.exe evaluation\compare_prompt5.py
+```
+
+Both the corpus and evaluation inquiries are synthetic. The small route/language slices, document-level
+labels, and local timings are not production guarantees and do not measure generated-answer quality,
+user satisfaction, or real nonprofit traffic.
+
 ## Zoomcamp rubric map
 
 | Criterion | Current evidence | Next milestone |
 |---|---|---|
 | Problem description | This README | Add pilot interviews and measurable target |
-| Retrieval flow | Evaluated vector default, BM25, or hybrid RRF + mock/OpenAI draft | Add query rewriting and reranking |
+| Retrieval flow | Evaluated Vector first stage plus optional query rewriting and lexical reranking + mock/OpenAI draft | Add answer-quality evaluation |
 | Retrieval evaluation | Frozen 60-case bilingual comparison with Hit@1/3/5 and MRR | Add answer groundedness and citation checks |
 | LLM evaluation | Not complete | Compare two prompt/model configurations |
 | Interface | Streamlit and CLI | Add feedback controls |
@@ -259,7 +321,7 @@ does not estimate production latency, cost, user satisfaction, or answer grounde
 | Monitoring | Not complete | PostgreSQL traces, feedback, five-plus charts |
 | Containerization | App Dockerfile and Compose | Add database, ingestion, and dashboard services |
 | Reproducibility | Pinned dependencies, tests, setup commands | Verify from a clean clone |
-| Best practices | Safety router, citations, and measured retrieval selection | Query rewriting and reranking |
+| Best practices | Safety router, citations, measured retrieval selection, semantic rewrite guards, controlled reranking experiment | Add monitoring and feedback |
 
 The complete day-by-day build sequence is in [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
 

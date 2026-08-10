@@ -9,6 +9,7 @@ from unittest.mock import patch
 from evaluation.compare_retrieval import winner_key
 from evaluation.retrieval_benchmark import (
     aggregate,
+    dataset_sha256,
     load_gold,
     rank_metrics,
     validate_gold,
@@ -28,6 +29,12 @@ class EvaluationTests(unittest.TestCase):
 
     def test_gold_schema_and_all_relevant_ids_are_valid(self) -> None:
         validate_gold(self.rows, self.corpus)
+
+    def test_frozen_gold_checksum_is_cross_platform_stable(self) -> None:
+        self.assertEqual(
+            dataset_sha256(GOLD_PATH),
+            "302b9dd842ae004b5f19910d691f0249eb2a24b642bed25d9656f5a63d2dd7d8",
+        )
 
     def test_gold_minimums_language_special_and_route_coverage(self) -> None:
         self.assertGreaterEqual(len(self.rows), 60)
@@ -83,6 +90,56 @@ class EvaluationTests(unittest.TestCase):
         ):
             configured = Settings.from_env().retrieval_backend
         self.assertEqual(configured, selection["backend"])
+
+    def test_prompt5_defaults_match_committed_selection(self) -> None:
+        selection = json.loads(
+            (
+                PROJECT_ROOT
+                / "evaluation"
+                / "results"
+                / "selected_prompt5_defaults.json"
+            ).read_text(encoding="utf-8")
+        )
+        with (
+            patch.dict(os.environ, {"MISSIONDESK_MODE": "mock"}, clear=True),
+            patch("missiondesk.config._load_env_file"),
+        ):
+            settings = Settings.from_env()
+        self.assertEqual(settings.retrieval_backend, selection["first_stage_backend"])
+        self.assertEqual(
+            settings.query_rewriting_enabled,
+            selection["query_rewriting_enabled"],
+        )
+        self.assertEqual(settings.reranking_enabled, selection["reranking_enabled"])
+
+    def test_prompt5_boolean_flags_are_explicit_and_validated(self) -> None:
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "MISSIONDESK_MODE": "mock",
+                    "QUERY_REWRITING_ENABLED": "true",
+                    "RERANKING_ENABLED": "yes",
+                    "RERANK_CANDIDATE_DEPTH": "16",
+                },
+                clear=True,
+            ),
+            patch("missiondesk.config._load_env_file"),
+        ):
+            settings = Settings.from_env()
+        self.assertTrue(settings.query_rewriting_enabled)
+        self.assertTrue(settings.reranking_enabled)
+        self.assertEqual(settings.rerank_candidate_depth, 16)
+        with (
+            patch.dict(
+                os.environ,
+                {"MISSIONDESK_MODE": "mock", "RERANKING_ENABLED": "sometimes"},
+                clear=True,
+            ),
+            patch("missiondesk.config._load_env_file"),
+        ):
+            with self.assertRaisesRegex(ValueError, "RERANKING_ENABLED"):
+                Settings.from_env()
 
 
 if __name__ == "__main__":

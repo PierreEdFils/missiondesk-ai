@@ -35,7 +35,10 @@ def load_gold(path: Path) -> list[dict[str, object]]:
 
 
 def dataset_sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Git may check text out with CRLF on Windows. Hash canonical LF bytes so the
+    # frozen dataset identity is stable across operating systems.
+    canonical = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(canonical).hexdigest()
 
 
 def validate_gold(

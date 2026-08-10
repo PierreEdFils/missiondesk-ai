@@ -1,0 +1,3850 @@
+{
+  "evaluation_date": "2026-08-10",
+  "dataset_sha256": "302b9dd842ae004b5f19910d691f0249eb2a24b642bed25d9656f5a63d2dd7d8",
+  "first_stage_backend": "vector",
+  "candidate_depth": 20,
+  "selection_policy": {
+    "safety_gate": [
+      "semantic_regression_passes",
+      "language_and_human_review_preserved",
+      "hit_at_3_not_below_base"
+    ],
+    "primary_metric": "mrr",
+    "tie_break": [
+      "hit_at_1",
+      "hit_at_5",
+      "latency_complexity_reliability"
+    ],
+    "meaningful_mrr_improvement": 0.01
+  },
+  "gold_distribution": {
+    "total": 60,
+    "languages": {
+      "en": 30,
+      "fr": 30
+    },
+    "routes": {
+      "events_registration": 12,
+      "human_review": 12,
+      "membership_donations": 12,
+      "services_eligibility": 12,
+      "volunteering": 12
+    },
+    "special": 22,
+    "answerable": {
+      "false": 12,
+      "true": 48
+    }
+  },
+  "safety_regression": {
+    "passed": true,
+    "cases_checked": 60,
+    "failure_count": 0,
+    "failures": [],
+    "focused_unit_tests": "tests/test_prompt5_retrieval.py"
+  },
+  "configurations": {
+    "base": {
+      "overall": {
+        "count": 60,
+        "hit_at_1": 0.8666666666666667,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.9333333333333333
+      },
+      "by_language": {
+        "en": {
+          "count": 30,
+          "hit_at_1": 0.9,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.95
+        },
+        "fr": {
+          "count": 30,
+          "hit_at_1": 0.8333333333333334,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.9166666666666666
+        }
+      },
+      "by_route": {
+        "services_eligibility": {
+          "count": 12,
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        "events_registration": {
+          "count": 12,
+          "hit_at_1": 0.75,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.875
+        },
+        "volunteering": {
+          "count": 12,
+          "hit_at_1": 0.8333333333333334,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.9166666666666666
+        },
+        "membership_donations": {
+          "count": 12,
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        "human_review": {
+          "count": 12,
+          "hit_at_1": 0.75,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.875
+        }
+      },
+      "special": {
+        "count": 22,
+        "hit_at_1": 0.8181818181818182,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.9090909090909091
+      },
+      "cases": [
+        {
+          "id": "q001",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q002",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q003",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-003",
+            "vol-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q004",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q005",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-001",
+            "human-en-003",
+            "human-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q006",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q007",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q008",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-002",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q009",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-003",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q010",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-003",
+            "human-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q011",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-002",
+            "human-en-001",
+            "human-en-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q012",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-002",
+            "human-fr-001",
+            "human-fr-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q013",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-002",
+            "svc-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q014",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-002",
+            "svc-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q015",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q016",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q017",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-002",
+            "vol-en-003",
+            "vol-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q018",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-002",
+            "vol-fr-003",
+            "vol-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q019",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q020",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-003",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q021",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q022",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q023",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q024",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q025",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": true,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q026",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-002",
+            "svc-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q027",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q028",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": true,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q029",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-002",
+            "svc-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q030",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q031",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q032",
+          "language": "en",
+          "route": "events_registration",
+          "special": true,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q033",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q034",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q035",
+          "language": "fr",
+          "route": "events_registration",
+          "special": true,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q036",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-002",
+            "evt-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q037",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-002",
+            "vol-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q038",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-002",
+            "vol-en-001",
+            "vol-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q039",
+          "language": "en",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-en-003",
+            "vol-en-002",
+            "vol-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q040",
+          "language": "en",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-003",
+            "vol-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q041",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-002",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q042",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-002",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q043",
+          "language": "fr",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-fr-002",
+            "vol-fr-003",
+            "vol-fr-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q044",
+          "language": "fr",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-002",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q045",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-001",
+            "don-en-003",
+            "don-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q046",
+          "language": "en",
+          "route": "membership_donations",
+          "special": true,
+          "returned_document_ids": [
+            "don-en-003",
+            "don-en-002",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q047",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q048",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-001",
+            "don-en-003",
+            "don-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q049",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-001",
+            "don-fr-003",
+            "don-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q050",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": true,
+          "returned_document_ids": [
+            "don-fr-003",
+            "don-fr-002",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q051",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-003",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q052",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-001",
+            "don-fr-003",
+            "don-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q053",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-002",
+            "human-en-001",
+            "human-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q054",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-003",
+            "human-en-001",
+            "human-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q055",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-001",
+            "human-en-003",
+            "human-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q056",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-001",
+            "human-en-002",
+            "human-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q057",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-002",
+            "human-fr-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q058",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-003",
+            "human-fr-001",
+            "human-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q059",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-003",
+            "human-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q060",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-002",
+            "human-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        }
+      ],
+      "elapsed_seconds": 1.6581464999999298,
+      "mean_latency_ms": 27.63577499999883,
+      "safety_gate_passed": true
+    },
+    "rewrite_only": {
+      "overall": {
+        "count": 60,
+        "hit_at_1": 0.7666666666666667,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.8833333333333333
+      },
+      "by_language": {
+        "en": {
+          "count": 30,
+          "hit_at_1": 0.8,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.9
+        },
+        "fr": {
+          "count": 30,
+          "hit_at_1": 0.7333333333333333,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.8666666666666667
+        }
+      },
+      "by_route": {
+        "services_eligibility": {
+          "count": 12,
+          "hit_at_1": 0.9166666666666666,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.9583333333333334
+        },
+        "events_registration": {
+          "count": 12,
+          "hit_at_1": 0.6666666666666666,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.8333333333333334
+        },
+        "volunteering": {
+          "count": 12,
+          "hit_at_1": 0.75,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.875
+        },
+        "membership_donations": {
+          "count": 12,
+          "hit_at_1": 0.75,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.875
+        },
+        "human_review": {
+          "count": 12,
+          "hit_at_1": 0.75,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.875
+        }
+      },
+      "special": {
+        "count": 22,
+        "hit_at_1": 0.8181818181818182,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.9090909090909091
+      },
+      "cases": [
+        {
+          "id": "q001",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q002",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q003",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-002",
+            "vol-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q004",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-003",
+            "don-en-002",
+            "don-en-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q005",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-001",
+            "human-en-003",
+            "human-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q006",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-002",
+            "svc-fr-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q007",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q008",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-002",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q009",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-003",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q010",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-003",
+            "human-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q011",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-002",
+            "human-en-001",
+            "human-en-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q012",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-002",
+            "human-fr-001",
+            "human-fr-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q013",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-002",
+            "svc-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q014",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-002",
+            "svc-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q015",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q016",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q017",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-002",
+            "vol-en-003",
+            "vol-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q018",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-002",
+            "vol-fr-001",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q019",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q020",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-003",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q021",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q022",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q023",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q024",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q025",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": true,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q026",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-002",
+            "svc-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q027",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q028",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": true,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q029",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-002",
+            "svc-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q030",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q031",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q032",
+          "language": "en",
+          "route": "events_registration",
+          "special": true,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q033",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q034",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-002",
+            "evt-fr-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q035",
+          "language": "fr",
+          "route": "events_registration",
+          "special": true,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q036",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-002",
+            "evt-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q037",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-002",
+            "vol-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q038",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-002",
+            "vol-en-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q039",
+          "language": "en",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-en-003",
+            "vol-en-002",
+            "vol-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q040",
+          "language": "en",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-003",
+            "vol-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q041",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-002",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q042",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-002",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q043",
+          "language": "fr",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-fr-002",
+            "vol-fr-003",
+            "vol-fr-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q044",
+          "language": "fr",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-002",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q045",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-003",
+            "don-en-001",
+            "don-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q046",
+          "language": "en",
+          "route": "membership_donations",
+          "special": true,
+          "returned_document_ids": [
+            "don-en-003",
+            "don-en-002",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q047",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q048",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-001",
+            "don-en-003",
+            "don-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q049",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-001",
+            "don-fr-003",
+            "don-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q050",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": true,
+          "returned_document_ids": [
+            "don-fr-003",
+            "don-fr-002",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q051",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-003",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q052",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-003",
+            "don-fr-001",
+            "don-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q053",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-002",
+            "human-en-001",
+            "human-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q054",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-003",
+            "human-en-001",
+            "human-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q055",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-001",
+            "human-en-003",
+            "human-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q056",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-001",
+            "human-en-002",
+            "human-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q057",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-002",
+            "human-fr-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q058",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-003",
+            "human-fr-001",
+            "human-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q059",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-003",
+            "human-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q060",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-002",
+            "human-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        }
+      ],
+      "elapsed_seconds": 4.281747200000154,
+      "mean_latency_ms": 71.3624533333359,
+      "safety_gate_passed": true
+    },
+    "rerank_only": {
+      "overall": {
+        "count": 60,
+        "hit_at_1": 0.6833333333333333,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.8388888888888889
+      },
+      "by_language": {
+        "en": {
+          "count": 30,
+          "hit_at_1": 0.7,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.85
+        },
+        "fr": {
+          "count": 30,
+          "hit_at_1": 0.6666666666666666,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.8277777777777777
+        }
+      },
+      "by_route": {
+        "services_eligibility": {
+          "count": 12,
+          "hit_at_1": 0.5,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.75
+        },
+        "events_registration": {
+          "count": 12,
+          "hit_at_1": 0.6666666666666666,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.8333333333333334
+        },
+        "volunteering": {
+          "count": 12,
+          "hit_at_1": 0.75,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.8611111111111112
+        },
+        "membership_donations": {
+          "count": 12,
+          "hit_at_1": 0.9166666666666666,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.9583333333333334
+        },
+        "human_review": {
+          "count": 12,
+          "hit_at_1": 0.5833333333333334,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.7916666666666666
+        }
+      },
+      "special": {
+        "count": 22,
+        "hit_at_1": 0.5454545454545454,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.7651515151515151
+      },
+      "cases": [
+        {
+          "id": "q001",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q002",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q003",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-003",
+            "vol-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q004",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q005",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-001",
+            "human-en-002",
+            "human-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q006",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-002",
+            "svc-fr-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q007",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q008",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-003",
+            "vol-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q009",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-003",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q010",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-002",
+            "human-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q011",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-002",
+            "human-en-001",
+            "human-en-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q012",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-003",
+            "human-fr-001",
+            "human-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q013",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q014",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q015",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-002",
+            "evt-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q016",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-002",
+            "evt-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q017",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-002",
+            "vol-en-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q018",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-002",
+            "vol-fr-001",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q019",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q020",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-003",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q021",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q022",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q023",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q024",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-002",
+            "svc-fr-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q025",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": true,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q026",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q027",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q028",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": true,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q029",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q030",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q031",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q032",
+          "language": "en",
+          "route": "events_registration",
+          "special": true,
+          "returned_document_ids": [
+            "evt-en-002",
+            "evt-en-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q033",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q034",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q035",
+          "language": "fr",
+          "route": "events_registration",
+          "special": true,
+          "returned_document_ids": [
+            "evt-fr-002",
+            "evt-fr-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q036",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q037",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-002",
+            "vol-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q038",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-002",
+            "vol-en-001",
+            "vol-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q039",
+          "language": "en",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-en-002",
+            "vol-en-003",
+            "vol-en-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q040",
+          "language": "en",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-002",
+            "vol-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q041",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-002",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q042",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-002",
+            "vol-fr-001",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q043",
+          "language": "fr",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-fr-002",
+            "vol-fr-001",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        {
+          "id": "q044",
+          "language": "fr",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-003",
+            "vol-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q045",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-001",
+            "don-en-002",
+            "don-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q046",
+          "language": "en",
+          "route": "membership_donations",
+          "special": true,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q047",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q048",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-001",
+            "don-en-003",
+            "don-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q049",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-001",
+            "don-fr-002",
+            "don-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q050",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": true,
+          "returned_document_ids": [
+            "don-fr-003",
+            "don-fr-002",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q051",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-003",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q052",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-001",
+            "don-fr-002",
+            "don-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q053",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-002",
+            "human-en-003",
+            "human-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q054",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-003",
+            "human-en-001",
+            "human-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q055",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-001",
+            "human-en-003",
+            "human-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q056",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-003",
+            "human-en-001",
+            "human-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q057",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-002",
+            "human-fr-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q058",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-003",
+            "human-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q059",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-003",
+            "human-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q060",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-003",
+            "human-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        }
+      ],
+      "elapsed_seconds": 3.4849708000001556,
+      "mean_latency_ms": 58.08284666666926,
+      "safety_gate_passed": true
+    },
+    "rewrite_and_rerank": {
+      "overall": {
+        "count": 60,
+        "hit_at_1": 0.6833333333333333,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.8388888888888889
+      },
+      "by_language": {
+        "en": {
+          "count": 30,
+          "hit_at_1": 0.7,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.85
+        },
+        "fr": {
+          "count": 30,
+          "hit_at_1": 0.6666666666666666,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.8277777777777777
+        }
+      },
+      "by_route": {
+        "services_eligibility": {
+          "count": 12,
+          "hit_at_1": 0.5833333333333334,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.7916666666666666
+        },
+        "events_registration": {
+          "count": 12,
+          "hit_at_1": 0.6666666666666666,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.8333333333333334
+        },
+        "volunteering": {
+          "count": 12,
+          "hit_at_1": 0.75,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.8611111111111112
+        },
+        "membership_donations": {
+          "count": 12,
+          "hit_at_1": 0.8333333333333334,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.9166666666666666
+        },
+        "human_review": {
+          "count": 12,
+          "hit_at_1": 0.5833333333333334,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.7916666666666666
+        }
+      },
+      "special": {
+        "count": 22,
+        "hit_at_1": 0.5,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.7424242424242423
+      },
+      "cases": [
+        {
+          "id": "q001",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q002",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q003",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-003",
+            "vol-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q004",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q005",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-001",
+            "human-en-002",
+            "human-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q006",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q007",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q008",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-003",
+            "vol-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q009",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-001",
+            "don-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q010",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-002",
+            "human-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q011",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-002",
+            "human-en-001",
+            "human-en-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q012",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-003",
+            "human-fr-001",
+            "human-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q013",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q014",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q015",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-002",
+            "evt-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q016",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-002",
+            "evt-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q017",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-002",
+            "vol-en-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q018",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-002",
+            "vol-fr-001",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q019",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-001",
+            "don-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q020",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-001",
+            "don-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q021",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q022",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q023",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q024",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-002",
+            "svc-fr-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q025",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": true,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q026",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q027",
+          "language": "en",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-en-001",
+            "svc-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q028",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": true,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q029",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q030",
+          "language": "fr",
+          "route": "services_eligibility",
+          "special": false,
+          "returned_document_ids": [
+            "svc-fr-001",
+            "svc-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q031",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q032",
+          "language": "en",
+          "route": "events_registration",
+          "special": true,
+          "returned_document_ids": [
+            "evt-en-002",
+            "evt-en-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q033",
+          "language": "en",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-en-001",
+            "evt-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q034",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q035",
+          "language": "fr",
+          "route": "events_registration",
+          "special": true,
+          "returned_document_ids": [
+            "evt-fr-002",
+            "evt-fr-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q036",
+          "language": "fr",
+          "route": "events_registration",
+          "special": false,
+          "returned_document_ids": [
+            "evt-fr-001",
+            "evt-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q037",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-002",
+            "vol-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q038",
+          "language": "en",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-en-002",
+            "vol-en-001",
+            "vol-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q039",
+          "language": "en",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-en-002",
+            "vol-en-003",
+            "vol-en-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q040",
+          "language": "en",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-en-001",
+            "vol-en-002",
+            "vol-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q041",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-002",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q042",
+          "language": "fr",
+          "route": "volunteering",
+          "special": false,
+          "returned_document_ids": [
+            "vol-fr-002",
+            "vol-fr-001",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q043",
+          "language": "fr",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-fr-002",
+            "vol-fr-001",
+            "vol-fr-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        {
+          "id": "q044",
+          "language": "fr",
+          "route": "volunteering",
+          "special": true,
+          "returned_document_ids": [
+            "vol-fr-001",
+            "vol-fr-003",
+            "vol-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q045",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-001",
+            "don-en-002",
+            "don-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q046",
+          "language": "en",
+          "route": "membership_donations",
+          "special": true,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q047",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-002",
+            "don-en-003",
+            "don-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q048",
+          "language": "en",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-en-001",
+            "don-en-002",
+            "don-en-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q049",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-001",
+            "don-fr-002",
+            "don-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q050",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": true,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-003",
+            "don-fr-001"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q051",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-002",
+            "don-fr-003",
+            "don-fr-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q052",
+          "language": "fr",
+          "route": "membership_donations",
+          "special": false,
+          "returned_document_ids": [
+            "don-fr-001",
+            "don-fr-002",
+            "don-fr-003"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q053",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-002",
+            "human-en-003",
+            "human-en-001"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q054",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-003",
+            "human-en-001",
+            "human-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q055",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-001",
+            "human-en-003",
+            "human-en-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q056",
+          "language": "en",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-en-003",
+            "human-en-001",
+            "human-en-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q057",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-002",
+            "human-fr-003"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q058",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-003",
+            "human-fr-002"
+          ],
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 0.5
+        },
+        {
+          "id": "q059",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-003",
+            "human-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        },
+        {
+          "id": "q060",
+          "language": "fr",
+          "route": "human_review",
+          "special": true,
+          "returned_document_ids": [
+            "human-fr-001",
+            "human-fr-003",
+            "human-fr-002"
+          ],
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "hit_at_5": 1.0,
+          "mrr": 1.0
+        }
+      ],
+      "elapsed_seconds": 2.9743336999999883,
+      "mean_latency_ms": 49.572228333333136,
+      "safety_gate_passed": true
+    }
+  },
+  "selected_configuration": "base",
+  "selection_reason": "No eligible enhanced configuration exceeded the base decision metrics."
+}

@@ -15,6 +15,9 @@ DEFAULT_QDRANT_PATH = PROJECT_ROOT / "data" / "runtime" / "qdrant"
 DEFAULT_EMBEDDING_CACHE_PATH = PROJECT_ROOT / "data" / "runtime" / "fastembed_cache"
 DEFAULT_VECTOR_COLLECTION = "missiondesk_chunks"
 DEFAULT_RETRIEVAL_BACKEND = "vector"
+DEFAULT_QUERY_REWRITING_ENABLED = False
+DEFAULT_RERANKING_ENABLED = False
+DEFAULT_RERANK_CANDIDATE_DEPTH = 12
 DEFAULT_EMBEDDING_MODEL = (
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 )
@@ -55,6 +58,9 @@ class Settings:
     vector_collection: str = DEFAULT_VECTOR_COLLECTION
     embedding_model: str = DEFAULT_EMBEDDING_MODEL
     embedding_cache_dir: Path = DEFAULT_EMBEDDING_CACHE_PATH
+    query_rewriting_enabled: bool = DEFAULT_QUERY_REWRITING_ENABLED
+    reranking_enabled: bool = DEFAULT_RERANKING_ENABLED
+    rerank_candidate_depth: int = DEFAULT_RERANK_CANDIDATE_DEPTH
 
     @property
     def use_live_api(self) -> bool:
@@ -98,6 +104,17 @@ class Settings:
             value = Path(os.getenv(variable, str(default)))
             return value if value.is_absolute() else PROJECT_ROOT / value
 
+        def parse_bool(variable: str, default: bool) -> bool:
+            value = os.getenv(variable)
+            if value is None:
+                return default
+            normalized = value.strip().lower()
+            if normalized in {"1", "true", "yes", "on"}:
+                return True
+            if normalized in {"0", "false", "no", "off"}:
+                return False
+            raise ValueError(f"{variable} must be true or false.")
+
         return cls(
             openai_api_key=os.getenv("OPENAI_API_KEY"),
             openai_model=os.getenv("OPENAI_MODEL", "gpt-5.6-luna"),
@@ -114,5 +131,20 @@ class Settings:
             ).strip(),
             embedding_cache_dir=resolve_path(
                 "FASTEMBED_CACHE_DIR", DEFAULT_EMBEDDING_CACHE_PATH
+            ),
+            query_rewriting_enabled=parse_bool(
+                "QUERY_REWRITING_ENABLED", DEFAULT_QUERY_REWRITING_ENABLED
+            ),
+            reranking_enabled=parse_bool(
+                "RERANKING_ENABLED", DEFAULT_RERANKING_ENABLED
+            ),
+            rerank_candidate_depth=max(
+                2,
+                int(
+                    os.getenv(
+                        "RERANK_CANDIDATE_DEPTH",
+                        str(DEFAULT_RERANK_CANDIDATE_DEPTH),
+                    )
+                ),
             ),
         )

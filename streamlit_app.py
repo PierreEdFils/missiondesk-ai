@@ -27,6 +27,10 @@ with st.sidebar:
     st.header("Prototype status")
     st.write(f"Generation mode: **{service.generator.mode}**")
     st.write(f"Retrieval backend: **{service.settings.retrieval_backend}**")
+    st.write(
+        f"Query rewriting: **{'on' if service.settings.query_rewriting_enabled else 'off'}**"
+    )
+    st.write(f"Reranking: **{'on' if service.settings.reranking_enabled else 'off'}**")
     st.write("Languages: **English + French**")
     st.write("Knowledge base: **synthetic demo content**")
     st.info("Medical, emergency, complaint, and unclear requests are routed to a person.")
