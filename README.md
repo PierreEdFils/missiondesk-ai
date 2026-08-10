@@ -22,7 +22,7 @@ Medical, emergency, privacy, complaint, payment-dispute, unclear, and prompt-inj
 
 1. Detect English or French.
 2. Classify the inquiry with a deterministic baseline router.
-3. Retrieve approved same-language content with BM25 (default) or local dense vectors.
+3. Retrieve approved same-language content with the evaluated vector default, BM25, or RRF hybrid search.
 4. Draft a cited answer with OpenAI, or use deterministic mock mode without a key.
 5. Flag the answer for normal approval or mandatory human review.
 
@@ -51,6 +51,13 @@ Run the tests and baseline evaluation:
 ```bash
 python -m unittest discover -s tests -v
 python evaluation/run_baseline.py
+```
+
+The selected vector default needs the local synthetic corpus index before the CLI or UI is started:
+
+```bash
+python -m missiondesk.ingestion
+python -m missiondesk.vector_index
 ```
 
 Try the command-line flow without spending API credits:
@@ -169,8 +176,9 @@ $env:RETRIEVAL_BACKEND = "vector"
 .\.venv\Scripts\python.exe evaluation\run_baseline.py --backend vector
 ```
 
-BM25 remains the default and neither initializes FastEmbed nor requires Qdrant or a cached model. An
-explicit vector selection fails with an actionable indexing command if the local collection is
+Vector is the measured default as of the 2026-08-10 retrieval evaluation. Set
+`RETRIEVAL_BACKEND=bm25` for the dependency-light lexical path, which neither initializes FastEmbed
+nor requires Qdrant or a cached model. A vector selection fails with an actionable indexing command if the local collection is
 missing or incompatible; it never silently falls back. Qdrant storage, DuckDB files, dlt state, and
 FastEmbed/ONNX caches stay under ignored `data/runtime/`.
 
@@ -185,8 +193,8 @@ where $k$ is a smoothing constant set to `60` and the ranks are 1-based. A docum
 
 ### Selection and Evaluation
 Select the retrieval backend using the `RETRIEVAL_BACKEND` environment variable:
-* `bm25` (default lexical)
-* `vector` (dense vector)
+* `bm25` (lexical)
+* `vector` (evaluated default; dense vector)
 * `hybrid` (RRF fused hybrid search)
 
 Run evaluation against any backend by overriding the default via the `--backend` flag:
@@ -199,31 +207,59 @@ python evaluation/run_baseline.py --backend hybrid
 ### Interpreting Hit Rate@3
 **Hit Rate@3** measures the percentage of queries for which the top 3 retrieved documents contain at least one of the expected ground truth documents. A Hit Rate@3 of 100% means that for every evaluation query, the system successfully returned a correct source document within its top 3 results.
 
-## Evaluation
+## Retrieval evaluation
 
-`evaluation/gold_questions.jsonl` starts with English, French, sensitive, ambiguous, and prompt-injection cases. `evaluation/run_baseline.py` keeps BM25 as its default and accepts `--backend vector` for the same 12 questions. It reports:
+The frozen benchmark in `evaluation/gold_questions.jsonl` contains 60 original synthetic inquiries:
+30 English and 30 French, with 12 cases for each of the five routes and 22 tagged special cases
+covering safety, ambiguity, outdated or conflicting material, unsupported requests, prompt injection,
+privacy, payment disputes, and required abstention. Every gold document ID is validated against the
+processed synthetic corpus. Retrieval is evaluated with the expected language and route so ranking is
+measured separately from the deterministic language detector and router; gold labels never affect
+indexing, candidate scoring, or ordering.
 
-- Language accuracy
-- Intent accuracy
-- Retrieval Hit Rate@k
-- Escalation accuracy
+The primary selection metric was Hit Rate@3. Ties were resolved in this predeclared order: MRR,
+Hit Rate@1, Hit Rate@5, then operational simplicity, expected latency, and reliability. Results measured
+on 2026-08-10 were:
 
-The final capstone will compare BM25, vector, and hybrid retrieval, then add MRR, LLM-as-judge groundedness, citation checks, query rewriting, reranking, latency, and cost.
+| Backend | Hit@1 | Hit@3 | Hit@5 | MRR | EN Hit@3 | FR Hit@3 |
+|---|---:|---:|---:|---:|---:|---:|
+| BM25 | 0.800 | 1.000 | 1.000 | 0.897 | 1.000 | 1.000 |
+| Vector | 0.867 | 1.000 | 1.000 | 0.933 | 1.000 | 1.000 |
+| Hybrid RRF | 0.767 | 1.000 | 1.000 | 0.878 | 1.000 | 1.000 |
+
+Vector is the application default because the three approaches tied on Hit Rate@3 and Vector won the
+first tie-break, MRR; it also had the strongest Hit Rate@1. The current architecture exposes one fixed
+RRF configuration, so no artificial second hybrid variant was added. Detailed overall, language,
+route, special-case, and per-query results are committed under `evaluation/results/`.
+
+Reproduce the full comparison or run the compatibility report for one backend:
+
+```powershell
+$env:MISSIONDESK_MODE = "mock"
+.\.venv\Scripts\python.exe evaluation\compare_retrieval.py
+.\.venv\Scripts\python.exe evaluation\run_baseline.py --backend bm25
+.\.venv\Scripts\python.exe evaluation\run_baseline.py --backend vector
+.\.venv\Scripts\python.exe evaluation\run_baseline.py --backend hybrid
+```
+
+Limitations: both the nonprofit corpus and evaluation questions are synthetic; each filtered route and
+language slice has at most three current source documents; relevance is document-level; and the set
+does not estimate production latency, cost, user satisfaction, or answer groundedness.
 
 ## Zoomcamp rubric map
 
 | Criterion | Current evidence | Next milestone |
 |---|---|---|
 | Problem description | This README | Add pilot interviews and measurable target |
-| Retrieval flow | BM25 or local bilingual vectors + mock/OpenAI draft | Add hybrid search |
-| Retrieval evaluation | Same 12-case seed can run against BM25 or vector | Compare three approaches and add MRR |
+| Retrieval flow | Evaluated vector default, BM25, or hybrid RRF + mock/OpenAI draft | Add query rewriting and reranking |
+| Retrieval evaluation | Frozen 60-case bilingual comparison with Hit@1/3/5 and MRR | Add answer groundedness and citation checks |
 | LLM evaluation | Not complete | Compare two prompt/model configurations |
 | Interface | Streamlit and CLI | Add feedback controls |
 | Ingestion | Repeatable dlt-to-DuckDB merge plus deterministic local Qdrant indexing | Add scheduled refresh later |
 | Monitoring | Not complete | PostgreSQL traces, feedback, five-plus charts |
 | Containerization | App Dockerfile and Compose | Add database, ingestion, and dashboard services |
 | Reproducibility | Pinned dependencies, tests, setup commands | Verify from a clean clone |
-| Best practices | Safety router and citations | Hybrid search, query rewriting, reranking |
+| Best practices | Safety router, citations, and measured retrieval selection | Query rewriting and reranking |
 
 The complete day-by-day build sequence is in [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
 

@@ -14,6 +14,7 @@ DEFAULT_KNOWLEDGE_JSON_PATH = PROJECT_ROOT / "data" / "processed" / "knowledge_c
 DEFAULT_QDRANT_PATH = PROJECT_ROOT / "data" / "runtime" / "qdrant"
 DEFAULT_EMBEDDING_CACHE_PATH = PROJECT_ROOT / "data" / "runtime" / "fastembed_cache"
 DEFAULT_VECTOR_COLLECTION = "missiondesk_chunks"
+DEFAULT_RETRIEVAL_BACKEND = "vector"
 DEFAULT_EMBEDDING_MODEL = (
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 )
@@ -49,7 +50,7 @@ class Settings:
     app_mode: str
     top_k: int
     knowledge_base_path: Path
-    retrieval_backend: str = "bm25"
+    retrieval_backend: str = DEFAULT_RETRIEVAL_BACKEND
     qdrant_path: Path = DEFAULT_QDRANT_PATH
     vector_collection: str = DEFAULT_VECTOR_COLLECTION
     embedding_model: str = DEFAULT_EMBEDDING_MODEL
@@ -87,7 +88,9 @@ class Settings:
         if app_mode not in {"auto", "mock", "live"}:
             raise ValueError("MISSIONDESK_MODE must be auto, mock, or live.")
 
-        retrieval_backend = os.getenv("RETRIEVAL_BACKEND", "bm25").strip().lower()
+        retrieval_backend = os.getenv(
+            "RETRIEVAL_BACKEND", DEFAULT_RETRIEVAL_BACKEND
+        ).strip().lower()
         if retrieval_backend not in {"bm25", "vector", "hybrid"}:
             raise ValueError("RETRIEVAL_BACKEND must be bm25, vector, or hybrid.")
 

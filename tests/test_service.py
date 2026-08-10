@@ -17,6 +17,7 @@ def mock_settings() -> Settings:
         knowledge_base_path=Path(
             PROJECT_ROOT / "data" / "processed" / "knowledge_chunks.json"
         ),
+        retrieval_backend="bm25",
     )
 
 

@@ -1,0 +1,11 @@
+{
+  "backend": "vector",
+  "dataset_sha256": "302b9dd842ae004b5f19910d691f0249eb2a24b642bed25d9656f5a63d2dd7d8",
+  "primary_metric": "hit_at_3",
+  "tie_break": [
+    "mrr",
+    "hit_at_1",
+    "hit_at_5",
+    "simplicity_latency_reliability"
+  ]
+}
