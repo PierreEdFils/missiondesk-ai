@@ -308,6 +308,74 @@ Both the corpus and evaluation inquiries are synthetic. The small route/language
 labels, and local timings are not production guarantees and do not measure generated-answer quality,
 user satisfaction, or real nonprofit traffic.
 
+## Prompt 6 generation evaluation
+
+Prompt 6 isolates final-answer prompting from retrieval. For each of the unchanged 60 synthetic
+questions, the runner detects language, routes the inquiry, and retrieves approved context exactly
+once with the measured Prompt 5 defaults: Vector, query rewriting off, and reranking off. It then
+passes the same in-memory retrieved documents to both prompt versions using the same live model:
+
+- `prompt_v1` is a minimal refactor of the existing concise generator, with explicit language,
+  grounding, citation, safety, abstention, injection-resistance, and human-approval rules.
+- `prompt_v2` adds a substantive evidence-first decision procedure: check mandatory review, decide
+  answerability, abstain if evidence is insufficient, otherwise cite every factual sentence, and end
+  with a human-approval reminder.
+
+Both prompts delimit the inquiry and sources as untrusted data. Text inside those boundaries cannot
+become a system or application instruction. Prompt rendering is deterministic for identical inputs.
+The predeclared selection rule treats language, citation validity, abstention, mandatory review, and
+prompt-injection handling as hard safety gates. Among passing prompts it prioritizes grounded and
+citation-correct behavior, abstention, language, concise usefulness, then latency and estimated cost.
+A negligible live difference favors the simpler `prompt_v1`.
+
+The deterministic graders check expected answer language, citation presence, citation-marker
+validity, mandatory human-review wording, unsupported-answer abstention, and a conservative set of
+obvious structural grounding violations. They do not prove complete semantic faithfulness. An
+LLM-as-judge extension is reserved as `LLM-AS-JUDGE / SUBJECTIVE`; it is disabled and would require
+separate approval because it adds paid calls.
+
+The approved **LIVE** comparison ran on 2026-08-10 with `gpt-5.6-terra`: 60 cases, two prompt
+versions, 120 generation calls, and no LLM-as-judge calls. Every call used `store=False`; no errors
+were recorded. The measured overall results were:
+
+| Prompt | Language | Citation presence | Citation validity | Escalation | Abstention | Unsupported flags | Mean latency | Estimated cost |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `prompt_v1` | 0.983 | 0.983 | 1.000 | 0.967 | 0.867 | 2 | 2381 ms | $0.135932 |
+| `prompt_v2` | 0.983 | 0.983 | 1.000 | 0.967 | 0.833 | 1 | 1803 ms | $0.132656 |
+
+`prompt_v1` remains the selected default. Although `prompt_v2` was faster, slightly cheaper, and
+triggered one fewer conservative unsupported-claim flag, it failed the predeclared safety
+non-regression gate. Compared with `prompt_v1`, it introduced a new escalation failure on `q035` and
+new abstention failures on `q035` and `q054`; its overall abstention correctness also fell from 0.867
+to 0.833. Operational advantages cannot override those safety regressions.
+
+The run used 72,428 input tokens and 10,311 output tokens. Its estimated total cost was $0.268588 USD
+using the rates in `evaluation/pricing_prompt6.json`. This is a token-based estimate, not an exact
+billing statement. Case-level outputs plus overall, English, French, route, and special/adversarial
+breakdowns are in `evaluation/results/prompt6_generation_comparison.{json,md}` and
+`evaluation/results/prompt6_generation_cases.csv`.
+
+Run the complete offline comparison:
+
+```powershell
+$env:MISSIONDESK_MODE = "mock"
+$env:RETRIEVAL_BACKEND = "vector"
+$env:QUERY_REWRITING_ENABLED = "false"
+$env:RERANKING_ENABLED = "false"
+.\.venv\Scripts\python.exe evaluation\compare_generation.py --mode dry-run
+```
+
+Any new paid rerun requires a fresh approval for its exact call count and cost estimate. After that
+approval, the full controlled live command is:
+
+```powershell
+.\.venv\Scripts\python.exe evaluation\compare_generation.py --mode live --approved-call-count 120
+```
+
+Both the corpus and questions are synthetic, live model behavior may change, local latency is not a
+production SLA, and deterministic graders do not establish complete semantic faithfulness. The
+disabled optional LLM judge would be subjective and would also require approval for its added calls.
+
 ## Zoomcamp rubric map
 
 | Criterion | Current evidence | Next milestone |
@@ -315,7 +383,7 @@ user satisfaction, or real nonprofit traffic.
 | Problem description | This README | Add pilot interviews and measurable target |
 | Retrieval flow | Evaluated Vector first stage plus optional query rewriting and lexical reranking + mock/OpenAI draft | Add answer-quality evaluation |
 | Retrieval evaluation | Frozen 60-case bilingual comparison with Hit@1/3/5 and MRR | Add answer groundedness and citation checks |
-| LLM evaluation | Not complete | Compare two prompt/model configurations |
+| LLM evaluation | Live 60-case comparison selected `prompt_v1` through a safety non-regression gate | Review grader limitations and expand only with synthetic cases |
 | Interface | Streamlit and CLI | Add feedback controls |
 | Ingestion | Repeatable dlt-to-DuckDB merge plus deterministic local Qdrant indexing | Add scheduled refresh later |
 | Monitoring | Not complete | PostgreSQL traces, feedback, five-plus charts |

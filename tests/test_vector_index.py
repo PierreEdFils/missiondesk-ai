@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import gc
 import tempfile
 import unittest
 from pathlib import Path
@@ -96,6 +97,9 @@ class VectorIndexTests(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls) -> None:
+        # Qdrant's local SQLite objects can participate in cycles. On Windows an
+        # uncollected closed client may retain the file handle until the next GC.
+        gc.collect()
         cls.temporary_directory.cleanup()
 
     def test_exact_model_configuration_and_stable_uuid(self) -> None:
