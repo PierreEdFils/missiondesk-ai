@@ -7,7 +7,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(
+    os.getenv("MISSIONDESK_PROJECT_ROOT", str(Path(__file__).resolve().parents[2]))
+).resolve()
 PLACEHOLDER_MARKERS = ("your_", "replace_me", "placeholder", "sk-your")
 DEFAULT_KNOWLEDGE_DATABASE_PATH = PROJECT_ROOT / "data" / "runtime" / "missiondesk.duckdb"
 DEFAULT_KNOWLEDGE_JSON_PATH = PROJECT_ROOT / "data" / "processed" / "knowledge_chunks.json"

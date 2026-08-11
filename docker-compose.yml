@@ -1,11 +1,101 @@
+name: missiondesk
+
+x-missiondesk-environment: &missiondesk-environment
+  MISSIONDESK_MODE: mock
+  MONITORING_ENABLED: "true"
+  DATABASE_URL: postgresql://${POSTGRES_USER:-missiondesk}:${POSTGRES_PASSWORD:-missiondesk_dev_only}@postgres:5432/${POSTGRES_DB:-missiondesk}
+  KNOWLEDGE_BASE_PATH: /app/data/runtime/missiondesk.duckdb
+  QDRANT_PATH: /app/data/runtime/qdrant
+  FASTEMBED_CACHE_DIR: /app/data/runtime/fastembed_cache
+  RETRIEVAL_BACKEND: vector
+  QUERY_REWRITING_ENABLED: "false"
+  RERANKING_ENABLED: "false"
+
 services:
-  missiondesk:
-    build: .
-    ports:
-      - "8501:8501"
-    env_file:
-      - path: .env.local
-        required: false
+  postgres:
+    image: postgres:17.6-bookworm
     environment:
-      KNOWLEDGE_BASE_PATH: data/knowledge_base.json
+      POSTGRES_DB: ${POSTGRES_DB:-missiondesk}
+      POSTGRES_USER: ${POSTGRES_USER:-missiondesk}
+      # Public, development-only default. Override it outside source control.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-missiondesk_dev_only}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
     restart: unless-stopped
+
+  bootstrap:
+    build:
+      context: .
+    image: missiondesk-ai:prompt9
+    command: ["python", "-m", "missiondesk.bootstrap"]
+    environment: *missiondesk-environment
+    volumes:
+      - missiondesk-runtime:/app/data/runtime
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    image: missiondesk-ai:prompt9
+    command:
+      - streamlit
+      - run
+      - streamlit_app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+    environment: *missiondesk-environment
+    volumes:
+      - missiondesk-runtime:/app/data/runtime
+    ports:
+      - "${MISSIONDESK_PORT:-8501}:8501"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  dashboard:
+    image: missiondesk-ai:prompt9
+    command:
+      - streamlit
+      - run
+      - monitoring_dashboard.py
+      - --server.address=0.0.0.0
+      - --server.port=8502
+    environment:
+      MISSIONDESK_MODE: mock
+      MONITORING_ENABLED: "true"
+      MONITORING_DASHBOARD_DEMO: "false"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-missiondesk}:${POSTGRES_PASSWORD:-missiondesk_dev_only}@postgres:5432/${POSTGRES_DB:-missiondesk}
+    ports:
+      - "${MONITORING_DASHBOARD_PORT:-8502}:8502"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8502/_stcore/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  missiondesk-runtime:

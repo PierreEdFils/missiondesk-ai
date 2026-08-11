@@ -77,14 +77,88 @@ streamlit run streamlit_app.py
 
 Open `http://localhost:8501`.
 
-## Docker
+## Prompt 9 full Docker Compose stack
+
+The default Compose workflow is a reproducible, offline demonstration and needs no `.env` file or
+OpenAI API key:
 
 ```bash
-cp .env.example .env.local
-docker compose up --build
+docker compose up --build -d
+docker compose ps
 ```
 
-The app still works in mock mode while the API key remains a placeholder.
+Open MissionDesk at `http://localhost:8501` and the real-data monitoring dashboard at
+`http://localhost:8502`. The first startup downloads the pinned public FastEmbed model (about
+0.22 GB), so bootstrap can take several minutes. Follow it with `docker compose logs -f bootstrap`.
+The application containers always default to `MISSIONDESK_MODE=mock`; no paid OpenAI calls occur.
+
+The four services form this startup chain:
+
+```text
+postgres (healthy) -> bootstrap (exit 0) -> app
+                                      \--> dashboard
+```
+
+- `postgres` uses the pinned `postgres:17.6-bookworm` image, is reachable only on the internal
+  Compose network, and stores traces and feedback in `postgres-data`.
+- `bootstrap` uses the MissionDesk image and idempotently runs dlt/DuckDB ingestion, builds or
+  verifies the embedded Qdrant index, and initializes the PostgreSQL schema. It refuses to succeed
+  unless the corpus remains at 30 documents, 38 chunks, and 38 vector points.
+- `app` shares `missiondesk-runtime` with bootstrap, preserving DuckDB, Qdrant, dlt state, and the
+  FastEmbed cache. It uses Vector retrieval with rewriting and reranking disabled.
+- `dashboard` reads PostgreSQL only. Its synthetic demo mode is explicitly disabled in Compose and
+  it does not mount or open DuckDB/Qdrant.
+
+The app and dashboard wait for both PostgreSQL health and successful bootstrap completion. Their
+health checks use Streamlit's `/_stcore/health` endpoint; PostgreSQL uses `pg_isready`. Host ports can
+be changed with `MISSIONDESK_PORT` and `MONITORING_DASHBOARD_PORT`. PostgreSQL intentionally has no
+host port; inspect it through `docker compose exec` instead. Compose contains a clearly labelled
+development-only password. Override `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` through
+the shell or an untracked `.env` file for anything beyond a disposable local demonstration. Never
+reuse the default password in a shared or production environment.
+
+Submit a synthetic English or French inquiry in the app, then inspect privacy-safe records:
+
+```bash
+docker compose exec postgres psql -U missiondesk -d missiondesk -c \
+  "SELECT trace_id, language, intent, generation_mode, inquiry_char_count, error_status FROM interaction_traces ORDER BY created_at DESC LIMIT 10;"
+docker compose exec postgres psql -U missiondesk -d missiondesk -c \
+  "SELECT feedback_id, trace_id, rating FROM user_feedback ORDER BY created_at DESC LIMIT 10;"
+```
+
+Use the helpful/not-helpful buttons under the answer to exercise the application feedback path. A
+second rating for the same trace is rejected by the database uniqueness constraint. The dashboard
+then reports these real local rows at `http://localhost:8502`; it never labels them as production
+traffic. To check the knowledge-store invariants or safely rerun the complete bootstrap job:
+
+```bash
+docker compose exec app python -c "import duckdb; c=duckdb.connect('/app/data/runtime/missiondesk.duckdb', read_only=True); print(c.sql('SELECT count(*) FROM missiondesk_data.source_documents').fetchone()); print(c.sql('SELECT count(*) FROM missiondesk_data.knowledge_chunks').fetchone())"
+docker compose run --rm bootstrap
+```
+
+Restart and confirm PostgreSQL persistence without deleting either named volume:
+
+```bash
+docker compose restart postgres app dashboard
+docker compose exec postgres psql -U missiondesk -d missiondesk -c \
+  "SELECT count(*) AS persisted_traces FROM interaction_traces;"
+```
+
+Stop containers while preserving state with `docker compose down`. For a fully clean rebuild, run
+`docker compose down -v` and then `docker compose up --build -d`. **Warning:** `-v` permanently
+deletes the local PostgreSQL traces/feedback and all generated DuckDB/Qdrant/model-cache state.
+
+For optional live generation later, use an external secret mechanism and a Compose override that
+sets `MISSIONDESK_MODE=live` and injects `OPENAI_API_KEY`; do not add a real key to the Dockerfile,
+Compose file, `.env.example`, or Git. Prompt 9 verification deliberately remains in mock mode.
+
+The privacy boundary is unchanged: PostgreSQL stores structured routing, retrieval, generation, and
+latency metadata plus inquiry character count, but never raw inquiry text, rendered prompts, API
+keys, database credentials, or raw model responses. Monitoring write failures remain isolated from
+answer generation. The dashboard shows a credential-free unavailable state if PostgreSQL cannot be
+reached. This stack is intended for reproducible local capstone review, not production deployment;
+it has one PostgreSQL instance, local embedded retrieval storage, development credentials, and no
+TLS, backups, migrations service, or orchestration beyond Compose.
 
 ## Safe API configuration
 
@@ -496,16 +570,16 @@ or full Docker Compose orchestration yet.
 | LLM evaluation | Live 60-case comparison selected `prompt_v1` through a safety non-regression gate | Review grader limitations and expand only with synthetic cases |
 | Interface | Streamlit and CLI with trace-linked helpful/not-helpful controls | Refine from pilot feedback |
 | Ingestion | Repeatable dlt-to-DuckDB merge plus deterministic local Qdrant indexing | Add scheduled refresh later |
-| Monitoring | Prompt 7 PostgreSQL traces/feedback plus Prompt 8 operator dashboard with KPI cards, time/segment filters, and ten operational charts | Validate the complete stack after Prompt 9 orchestration |
-| Containerization | App Dockerfile and Compose | Prompt 9: add PostgreSQL, ingestion, and dashboard services |
-| Reproducibility | Pinned dependencies, tests, setup commands | Verify from a clean clone |
-| Best practices | Safety router, citations, measured retrieval selection, semantic rewrite guards, controlled reranking experiment, privacy-safe failure-isolated monitoring and separated dashboard query/analytics/presentation layers | Add Prompt 9 deployment wiring |
+| Monitoring | PostgreSQL traces/feedback plus a separate real-data operator dashboard with KPI cards, time/segment filters, and ten operational charts | Validate with future pilot traffic only after privacy review |
+| Containerization | Prompt 9 four-service Compose stack with PostgreSQL health, idempotent bootstrap completion, app/dashboard health, and named persistence volumes | Consider production orchestration only after deployment requirements exist |
+| Reproducibility | Pinned Python/PostgreSQL images and dependencies, deterministic 30/38 bootstrap invariants, tests, and clean-rebuild commands | Verify on additional host platforms |
+| Best practices | Safety router, citations, measured retrieval defaults, privacy-safe failure-isolated monitoring, storage separation, health-gated startup, internal database networking, and secret-safe mock defaults | Add deployment hardening only when needed |
 
 The complete day-by-day build sequence is in [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
 
 ## Architecture target
 
-The current version contains BM25/vector/hybrid retrieval, query rewriting, reranking, a human-approval step, PostgreSQL traces and feedback, and the monitoring dashboard. Prompt 9 will add full PostgreSQL/Docker orchestration; later work may add scheduled ingestion.
+The current version contains BM25/vector/hybrid retrieval, query rewriting, reranking, a human-approval step, PostgreSQL traces and feedback, the monitoring dashboard, and a complete health-gated Docker Compose stack. DuckDB remains the knowledge store, embedded Qdrant remains the retrieval index, and PostgreSQL remains the runtime observability store; later work may add scheduled ingestion.
 
 ## License
 
