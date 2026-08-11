@@ -376,6 +376,59 @@ Both the corpus and questions are synthetic, live model behavior may change, loc
 production SLA, and deterministic graders do not establish complete semantic faithfulness. The
 disabled optional LLM judge would be subjective and would also require approval for its added calls.
 
+## Prompt 7 PostgreSQL monitoring and feedback
+
+MissionDesk keeps three storage responsibilities separate. DuckDB remains the reproducible
+knowledge-ingestion store, embedded Qdrant remains the local vector index, and PostgreSQL stores only
+runtime observability data. PostgreSQL is therefore optional for offline development and does not
+replace either retrieval component.
+
+Each successful `MissionDeskService.handle()` call receives an application-generated UUID trace ID.
+Its `interaction_traces` row records the UTC timestamp, detected language, route and confidence,
+escalation decision, retrieval configuration, ranked document/chunk IDs and scores as JSONB,
+generation mode/model/selected `prompt_v1` version, citation count, monotonic total/retrieval/
+generation latency, and Responses API token usage when the API supplies it. Mock token counts and
+cost are `NULL`; live cost is also `NULL` because no reliable application pricing configuration is
+defined. Failed requests are recorded where possible with only an error status and exception class.
+
+The privacy boundary is deliberate: traces never contain raw inquiry text, rendered prompts, API
+keys, authorization headers, database credentials, or raw OpenAI response objects. Only inquiry
+character count is retained. This means private medical details and other intake content are not
+copied into monitoring storage. Retrieved records contain approved synthetic document identifiers
+and numeric scores, not the inquiry.
+
+`user_feedback` stores a separate UUID, the trace UUID foreign key, UTC timestamp, and one explicit
+`positive` or `negative` rating. The unique trace constraint and Streamlit session guard prevent
+normal reruns from creating duplicate ratings. Free-text feedback is intentionally not collected.
+
+Monitoring is off by default. Configure a local PostgreSQL database outside the repository, then set:
+
+```dotenv
+MONITORING_ENABLED=true
+DATABASE_URL=postgresql://missiondesk:local_password@localhost:5432/missiondesk
+```
+
+Initialize the idempotent schema before starting the application:
+
+```powershell
+$env:MONITORING_ENABLED = "true"
+$env:DATABASE_URL = "postgresql://missiondesk:local_password@localhost:5432/missiondesk"
+.\.venv\Scripts\python.exe -m missiondesk.observability
+```
+
+Verify persisted rows with `psql` without selecting sensitive application text (none is stored):
+
+```powershell
+psql $env:DATABASE_URL -c "SELECT trace_id, created_at, language, intent, total_latency_ms, error_status FROM interaction_traces ORDER BY created_at DESC LIMIT 10;"
+psql $env:DATABASE_URL -c "SELECT feedback_id, trace_id, created_at, rating FROM user_feedback ORDER BY created_at DESC LIMIT 10;"
+```
+
+When monitoring is disabled, `DATABASE_URL` is absent, PostgreSQL is unavailable, or a write fails,
+the core response remains unchanged; failed writes produce a type-only warning and the UI remains
+usable. Feedback controls appear only when monitoring is configured. Prompt 8 will read these
+structured tables to visualize real metrics; Prompt 7 makes no production-performance or user-
+satisfaction claim.
+
 ## Zoomcamp rubric map
 
 | Criterion | Current evidence | Next milestone |
@@ -384,18 +437,18 @@ disabled optional LLM judge would be subjective and would also require approval 
 | Retrieval flow | Evaluated Vector first stage plus optional query rewriting and lexical reranking + mock/OpenAI draft | Add answer-quality evaluation |
 | Retrieval evaluation | Frozen 60-case bilingual comparison with Hit@1/3/5 and MRR | Add answer groundedness and citation checks |
 | LLM evaluation | Live 60-case comparison selected `prompt_v1` through a safety non-regression gate | Review grader limitations and expand only with synthetic cases |
-| Interface | Streamlit and CLI | Add feedback controls |
+| Interface | Streamlit and CLI with trace-linked helpful/not-helpful controls | Refine from pilot feedback |
 | Ingestion | Repeatable dlt-to-DuckDB merge plus deterministic local Qdrant indexing | Add scheduled refresh later |
-| Monitoring | Not complete | PostgreSQL traces, feedback, five-plus charts |
+| Monitoring | PostgreSQL interaction traces and trace-linked explicit feedback | Prompt 8 dashboard with five-plus charts |
 | Containerization | App Dockerfile and Compose | Add database, ingestion, and dashboard services |
 | Reproducibility | Pinned dependencies, tests, setup commands | Verify from a clean clone |
-| Best practices | Safety router, citations, measured retrieval selection, semantic rewrite guards, controlled reranking experiment | Add monitoring and feedback |
+| Best practices | Safety router, citations, measured retrieval selection, semantic rewrite guards, controlled reranking experiment, privacy-safe failure-isolated monitoring | Add dashboard and deployment wiring |
 
 The complete day-by-day build sequence is in [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
 
 ## Architecture target
 
-The final version will contain scheduled ingestion, BM25/vector/hybrid retrieval, query rewriting, reranking, a human-approval step, PostgreSQL traces and feedback, a monitoring dashboard, and full Docker Compose startup.
+The current version contains BM25/vector/hybrid retrieval, query rewriting, reranking, a human-approval step, and PostgreSQL traces and feedback. The final target adds scheduled ingestion, a monitoring dashboard, and full Docker Compose startup.
 
 ## License
 

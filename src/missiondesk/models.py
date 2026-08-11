@@ -72,3 +72,4 @@ class MissionDeskResponse:
     escalation_reason: str | None = None
     mode: str = "mock"
     retrieval_backend: str = "bm25"
+    trace_id: str | None = None

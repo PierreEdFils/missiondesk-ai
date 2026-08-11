@@ -61,6 +61,8 @@ class Settings:
     query_rewriting_enabled: bool = DEFAULT_QUERY_REWRITING_ENABLED
     reranking_enabled: bool = DEFAULT_RERANKING_ENABLED
     rerank_candidate_depth: int = DEFAULT_RERANK_CANDIDATE_DEPTH
+    monitoring_enabled: bool = False
+    database_url: str | None = None
 
     @property
     def use_live_api(self) -> bool:
@@ -147,4 +149,6 @@ class Settings:
                     )
                 ),
             ),
+            monitoring_enabled=parse_bool("MONITORING_ENABLED", False),
+            database_url=os.getenv("DATABASE_URL") or None,
         )

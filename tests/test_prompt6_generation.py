@@ -266,6 +266,35 @@ class EvaluationUtilitiesTests(unittest.TestCase):
         self.assertIn("Silently apply this decision procedure", client.responses.kwargs["instructions"])
         self.assertFalse(client.responses.kwargs["store"])
 
+    def test_openai_generator_exposes_available_usage_without_cost_guess(self) -> None:
+        class Usage:
+            input_tokens = 21
+            output_tokens = 8
+            total_tokens = 29
+
+        class Response:
+            output_text = "Draft [S1]."
+            usage = Usage()
+
+        class Responses:
+            def create(self, **kwargs):
+                return Response()
+
+        class Client:
+            responses = Responses()
+
+        generator = OpenAIDraftGenerator(settings(), client=Client())
+        result = generator.generate_with_metadata(
+            "Question",
+            Language.ENGLISH,
+            RoutingDecision(Intent.VOLUNTEERING, 0.9),
+            [document()],
+        )
+        self.assertEqual(result.input_tokens, 21)
+        self.assertEqual(result.output_tokens, 8)
+        self.assertEqual(result.total_tokens, 29)
+        self.assertIsNone(result.estimated_cost_usd)
+
     def test_live_response_propagates_errors_for_case_level_handler(self) -> None:
         class Responses:
             def create(self, **kwargs):
