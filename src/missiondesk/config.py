@@ -63,6 +63,7 @@ class Settings:
     rerank_candidate_depth: int = DEFAULT_RERANK_CANDIDATE_DEPTH
     monitoring_enabled: bool = False
     database_url: str | None = None
+    monitoring_dashboard_demo: bool = False
 
     @property
     def use_live_api(self) -> bool:
@@ -151,4 +152,7 @@ class Settings:
             ),
             monitoring_enabled=parse_bool("MONITORING_ENABLED", False),
             database_url=os.getenv("DATABASE_URL") or None,
+            monitoring_dashboard_demo=parse_bool(
+                "MONITORING_DASHBOARD_DEMO", False
+            ),
         )

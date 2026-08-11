@@ -425,9 +425,66 @@ psql $env:DATABASE_URL -c "SELECT feedback_id, trace_id, created_at, rating FROM
 
 When monitoring is disabled, `DATABASE_URL` is absent, PostgreSQL is unavailable, or a write fails,
 the core response remains unchanged; failed writes produce a type-only warning and the UI remains
-usable. Feedback controls appear only when monitoring is configured. Prompt 8 will read these
-structured tables to visualize real metrics; Prompt 7 makes no production-performance or user-
-satisfaction claim.
+usable. Feedback controls appear only when monitoring is configured. Prompt 7 provides persistence
+and feedback; it makes no production-performance or user-satisfaction claim.
+
+## Prompt 8 monitoring dashboard
+
+The operator dashboard is separate from the community-member intake page and reads Prompt 7's
+`interaction_traces` and `user_feedback` tables from PostgreSQL. Start it with monitoring enabled
+after initializing the schema:
+
+```powershell
+$env:MISSIONDESK_MODE = "mock"
+$env:MONITORING_ENABLED = "true"
+$env:DATABASE_URL = "postgresql://missiondesk:local_password@localhost:5432/missiondesk"
+.\.venv\Scripts\streamlit.exe run monitoring_dashboard.py
+```
+
+The sidebar provides last-24-hour, last-7-day, last-30-day, and all-data windows, plus language,
+route, generation-mode, and retrieval-backend segmentation. The query layer performs one
+parameterized PostgreSQL read for the selected time window; shared pure-Python transformations then
+produce all cards and charts without putting SQL in the presentation code. If no records match, the
+page shows an empty state. If monitoring is disabled, configuration is incomplete, or PostgreSQL is
+unavailable, the page gives an actionable credential-free message instead of a traceback. This does
+not affect the intake application.
+
+The top cards show total requests, escalation rate, positive feedback rate, median total latency,
+feedback coverage, error rate, measured token use, and estimated generation cost. Definitions are:
+
+- Escalation rate = escalated traces / all traces in the selected slice.
+- Positive feedback rate = positive ratings / all submitted ratings, never all traces.
+- Feedback coverage = traces with a submitted rating / all traces.
+- Error rate = error traces / all traces.
+- Median and p95 latency use actual stored milliseconds; p95 is linearly interpolated.
+
+The dashboard charts request volume over time, route distribution, language distribution, retrieval
+backend distribution, escalation rate over time, positive/negative/no-feedback coverage, total/
+retrieval/generation latency statistics, outcomes and error classes, mock/live generation use, and
+measured input/output tokens over time. A missing measurement stays missing: mock token counts and
+unconfigured cost are shown as `N/A` or an unavailable state, not as fabricated zero values. A real
+measured zero remains zero.
+
+The Prompt 7 privacy boundary is unchanged. Neither the query results nor the dashboard contain or
+display raw inquiries, rendered prompts, API keys, authorization headers, database credentials, raw
+OpenAI objects, or error messages. Only structured telemetry, inquiry length in storage, approved
+document identifiers, and the explicit binary rating are available.
+
+For UI development without Prompt 9's PostgreSQL container, deterministic synthetic telemetry is
+available only through an explicit opt-in:
+
+```powershell
+$env:MISSIONDESK_MODE = "mock"
+$env:MONITORING_DASHBOARD_DEMO = "true"
+.\.venv\Scripts\streamlit.exe run monitoring_dashboard.py
+```
+
+The page displays a prominent `DEMO / SYNTHETIC MONITORING DATA` warning. Demo mode uses the same
+filters, metrics, and charts, never writes PostgreSQL, and is off by default. Its numbers are not
+real traffic, performance, cost, or satisfaction evidence. Current limitations are the small
+synthetic development sample, binary feedback without comments, application-side aggregation after
+one filtered read, nullable model-usage telemetry, no configured cost model, and no Prompt 9 database
+or full Docker Compose orchestration yet.
 
 ## Zoomcamp rubric map
 
@@ -439,16 +496,16 @@ satisfaction claim.
 | LLM evaluation | Live 60-case comparison selected `prompt_v1` through a safety non-regression gate | Review grader limitations and expand only with synthetic cases |
 | Interface | Streamlit and CLI with trace-linked helpful/not-helpful controls | Refine from pilot feedback |
 | Ingestion | Repeatable dlt-to-DuckDB merge plus deterministic local Qdrant indexing | Add scheduled refresh later |
-| Monitoring | PostgreSQL interaction traces and trace-linked explicit feedback | Prompt 8 dashboard with five-plus charts |
-| Containerization | App Dockerfile and Compose | Add database, ingestion, and dashboard services |
+| Monitoring | Prompt 7 PostgreSQL traces/feedback plus Prompt 8 operator dashboard with KPI cards, time/segment filters, and ten operational charts | Validate the complete stack after Prompt 9 orchestration |
+| Containerization | App Dockerfile and Compose | Prompt 9: add PostgreSQL, ingestion, and dashboard services |
 | Reproducibility | Pinned dependencies, tests, setup commands | Verify from a clean clone |
-| Best practices | Safety router, citations, measured retrieval selection, semantic rewrite guards, controlled reranking experiment, privacy-safe failure-isolated monitoring | Add dashboard and deployment wiring |
+| Best practices | Safety router, citations, measured retrieval selection, semantic rewrite guards, controlled reranking experiment, privacy-safe failure-isolated monitoring and separated dashboard query/analytics/presentation layers | Add Prompt 9 deployment wiring |
 
 The complete day-by-day build sequence is in [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
 
 ## Architecture target
 
-The current version contains BM25/vector/hybrid retrieval, query rewriting, reranking, a human-approval step, and PostgreSQL traces and feedback. The final target adds scheduled ingestion, a monitoring dashboard, and full Docker Compose startup.
+The current version contains BM25/vector/hybrid retrieval, query rewriting, reranking, a human-approval step, PostgreSQL traces and feedback, and the monitoring dashboard. Prompt 9 will add full PostgreSQL/Docker orchestration; later work may add scheduled ingestion.
 
 ## License
 
