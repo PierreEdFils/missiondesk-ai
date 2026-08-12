@@ -1,6 +1,9 @@
-# MissionDesk AI build plan
+# MissionDesk AI historical build plan
 
-This schedule maps the project directly to the LLM Zoomcamp capstone rubric. The target is a focused, reproducible capstone—not a full nonprofit CRM.
+This document preserves the original implementation schedule. For the finished-system description,
+reviewer commands, and current measured evidence, use [`../README.md`](../README.md),
+[`SETUP.md`](SETUP.md), [`EVALUATION.md`](EVALUATION.md), and [`MONITORING.md`](MONITORING.md).
+Items below are historical plans, not statements that current components are missing.
 
 ## Scope lock
 
